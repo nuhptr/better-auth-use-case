@@ -12,6 +12,7 @@ import {
    unlinkAccountAction,
    updateProfileAction,
 } from "@viewmodels/actions/settings.actions"
+import { PasskeyEnrollmentCard } from "@views/components/passkey-enrollment-card"
 import { PermissionGate } from "@views/components/permission-gate"
 import {
    Alert,
@@ -751,6 +752,13 @@ export function ProfileSettingsSection({
                </PermissionGate>
             </CardContent>
          </Card>
+
+         <PermissionGate
+            grantedPermissions={grantedPermissions}
+            requiredPermission={PERMISSION_CODES.SECURITY_MANAGE}
+         >
+            <PasskeyEnrollmentCard />
+         </PermissionGate>
 
          <Card>
             <CardHeader>

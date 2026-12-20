@@ -24,9 +24,9 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 9   | Two factor authentication                                 | Slice 3    | done        |
 | 10  | Account profile and security settings                     | Slice 4    | done        |
 | 11  | Permission based access control                           | Slice 4    | done        |
-| 12  | Session and device management                             | Slice 5    | planned     |
-| 13  | Passwordless sign in                                      | Slice 5    | planned     |
-| 14  | Multi tenant organizations and member invitations         | Slice 5    | planned     |
+| 12  | Session and device management                             | Slice 5    | done        |
+| 13  | Passwordless sign in                                      | Slice 5    | done        |
+| 14  | Multi tenant organizations and member invitations         | Slice 5    | done        |
 
 ## Existing (pre workflow)
 
@@ -158,26 +158,35 @@ Spec [0007](../specs/0007-account-settings-and-permission-based-access-control.m
 
 ## Slice 5: Expanded authentication use cases
 
-### 12. Session and device management · needs a decision
+### 12. Session and device management · done
 
 Give users visibility and control over active sessions across devices.
 **Done when:** users can view active sessions with device and timestamp metadata, revoke individual sessions, or revoke all other sessions with immediate effect.
 
-- [ ] Design it (spec): `/architect session and device management`
+- [x] Design it (spec): `/architect session and device management`
+- [x] Build it: `/develop session and device management`
 
-### 13. Passwordless sign in · needs a decision
+Spec [0008](../specs/0008-session-and-device-management.md) · code in `src/app/settings/sessions/`, `src/viewmodels/actions/session.actions.ts`
+
+### 13. Passwordless sign in · done
 
 Allow sign in without typing a password via magic links or passkeys, alongside existing credential and OAuth flows.
 **Done when:** users can enroll or trigger passwordless sign in, complete authentication end to end, and see accessible status and fallback states.
 
-- [ ] Design it (spec): `/architect passwordless sign in`
+- [x] Design it (spec): `/architect passwordless sign in`
+- [x] Build it: `/develop passwordless sign in`
 
-### 14. Multi tenant organizations and member invitations · needs a decision
+Spec [0009](../specs/0009-passwordless-sign-in-and-organizations.md) · code in `src/viewmodels/actions/passwordless.actions.ts`, `src/views/components/passwordless-auth-panel.tsx`, `src/views/components/passkey-enrollment-card.tsx`
+
+### 14. Multi tenant organizations and member invitations · done
 
 Support workspaces where users create organizations, invite teammates by email, switch active organization context, and enforce organization scoped permissions.
 **Done when:** a user can create an organization, invite a member who accepts via link, switch active organization context, and see permissions enforced per organization.
 
-- [ ] Design it (spec): `/architect multi tenant organizations and member invitations`
+- [x] Design it (spec): `/architect multi tenant organizations and member invitations`
+- [x] Build it: `/develop multi tenant organizations and member invitations`
+
+Spec [0009](../specs/0009-passwordless-sign-in-and-organizations.md) · code in `src/app/organizations/`, `src/viewmodels/actions/organization.actions.ts`
 
 ## Legend
 

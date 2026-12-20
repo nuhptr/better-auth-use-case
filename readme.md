@@ -1,167 +1,70 @@
-# Learn Authentication Complete Features
+# Better Auth Use Case
 
-Implementation of authentication with complete features using Next.js, Prisma, and Next-Auth. Auth.js v5 beta is used for authentication. The project includes features such as login, register, forgot password, reset password, change profile data, Github OAuth, Google OAuth, and email verification.
+A production-grade authentication reference application built with **Next.js 16 (App Router)**, **React 19**, **Better Auth**, **Prisma v7**, **Tailwind CSS v4**, and **varlock**, structured around strict **MVVM** and **SOLID** boundaries.
 
-<img width="1440" alt="next-auth" src="https://github.com/nuhptr/authentication-full-cwa/assets/50306963/a08cacc3-4f43-4a18-aafb-381f3f647355">
+Migrated from a legacy Auth.js v5 codebase, this repository demonstrates complete authentication feature parity alongside expanded enterprise workflows: granular Permission-Based Access Control (PBAC), multi-device session management, passwordless authentication (Magic Links & WebAuthn Passkeys), and multi-tenant organizations with member invitations.
 
-## Features
+## Architecture Overview
 
-This project includes the following features:
+Every vertical slice flows through decoupled MVVM layers with Dependency Inversion (`ports/` vs `adapters/`), keeping ViewModels, schemas, and mappers unit-testable with `bun test` without booting PostgreSQL or a browser.
 
--  [x] Login
--  [x] Register
--  [x] Forgot Password
--  [x] Reset Password
--  [x] Change Profile Data
--  [x] Github OAuth
--  [x] Google OAuth
--  [x] Email Verification
+| Layer | Directory | Responsibility |
+| --- | --- | --- |
+| Models | `src/models/` | Immutable domain interfaces, Zod v4 validation schemas, route classifiers, and centralized PBAC permission definitions. |
+| Service Ports | `src/services/ports/` | Narrow pure TypeScript interfaces (`AuthSessionReader`, `EmailService`, `PermissionService`) decoupled from SDKs. |
+| Service Adapters | `src/services/adapters/` | Concrete Prisma v7 (`@prisma/adapter-pg`), Better Auth server/client plugins, Console/Resend email adapters, and PBAC repository. |
+| Guards | `src/services/guards/` | Strict server session guards (`requireAuthenticatedSession`) and granular permission evaluators (`evaluatePermission`). |
+| ViewModels | `src/viewmodels/` | React 19 Server Action controllers (`actions/`) and pure presentation/error/User-Agent mappers (`mappers/`). |
+| Views & Design System | `src/views/`, `src/styles/` | Threads-inspired minimalist hairline UI primitives (`components/ui/`), layouts, domain components, and page sections. |
+| App Router & Proxy | `src/app/`, `src/proxy.ts` | Thin Next.js 16 route binders, Better Auth catch-all handler (`/api/auth/[...all]`), and optimistic cookie proxy guard. |
 
-## General Packages
+## Feature Coverage
 
-Packages that are used in the project:
+| Area | Capabilities | Key Routes |
+| --- | --- | --- |
+| Core Auth & Protection | Email/password sign up & sign in, signed cookie cache, optimistic `proxy.ts` guard, strict server layout guards, sign out | `/auth/sign-in`, `/auth/sign-up`, `/dashboard` |
+| Verification & Recovery | Email verification on sign up/email change, resend verification, non-leaking forgot/reset password | `/auth/verify-email`, `/auth/forgot-password`, `/auth/reset-password` |
+| Social OAuth & 2FA | GitHub & Google OAuth sign in, account linking/unlinking, OAuth error handling, TOTP enrollment, backup recovery codes | `/auth/error`, `/auth/two-factor`, `/settings` |
+| Profile & Granular PBAC | Profile & password management, centralized permission codes (`profile:update`, `security:manage`, `access-control:manage`, etc.), `<PermissionGate>` | `/settings`, `/admin/access-control` |
+| Sessions, Passwordless & Orgs | Active device/session inspection & revocation, Magic Link & WebAuthn Passkeys, multi-tenant organizations & invitations | `/settings/sessions`, `/organizations`, `/organizations/accept-invitation/[invitationId]` |
 
--  [bcryptjs](https://www.npmjs.com/package/bcryptjs) - `bun add bcryptjs` - for hashing password
--  [@types/bcryptjs](https://www.npmjs.com/package/@types/bcryptjs) - `bun add -D @types/bcryptjs` - for typescript
--  [uuid](https://www.npmjs.com/package/uuid) - `bun add uuid` - for generating unique id
--  [@types/uuid](https://www.npmjs.com/package/@types/uuid) - `bun add -D @types/uuid` - for typescript
--  [react-icons](https://react-icons.github.io/react-icons/) - `bun add react-icons` - for icons
--  [winston](https://www.npmjs.com/package/winston) - `bun add winston` - for logging
--  [react-spinners](https://www.npmjs.com/package/react-spinners) -` bun add react-spinners` - for loading spinner
--  [crypto] (https://nodejs.org/api/crypto.html) - // built-in package, no need to install - for generating random token
+## Prerequisites
 
-## Auth Callbacks Links
+- **Bun** `>= 1.3` (package manager, script runner, and unit test runner)
+- **Node.js** `>= 22` (Next.js 16 server runtime)
+- **PostgreSQL** (local instance or Neon PostgreSQL)
 
-```bash
-callbackUrl: http://localhost:3000/api/auth/callback/[provider]
-signinUrl: http://localhost:3000/api/auth/signin/[provider]
-```
+## Environment Setup (`varlock`)
 
-## Google OAuth
+Environment variables are schema-validated at build and runtime through `.env.schema` and `@varlock/nextjs-integration`.
 
-How to set up Google OAuth:
-
-```bash
--  [Google Console](https://console.developers.google.com/)
--  open the console, create a project, go to the OAuth consent screen, create app-name, add email, and save
--  go to credentials, create credentials, OAuth client ID, web application
--  add http://localhost:3000 to authorized javascript origins
--  add http://localhost:3000/api/auth/callback/google to authorized redirect URIs
--  copy client ID and client secret
-```
-
-## ShadcnUI
-
-### Setup
-
-Type `npx shadcn-ui@latest init`
-
-Will generate some packages after the installation
-
--  `clsx`
--  `class-variance-authority`
--  `@radix-ui/react-icons`
--  `tailwind-merge`
--  `tailwindcss-animate`
-
-Then add some component using: `npx shadcn-ui@latest add [component]`
-
-When you add a component, it will add some packages related to the component
+1. Copy `.env.example` to `.env.local` (or populate `.env.local` with your PostgreSQL `DATABASE_URL` and a 32+ character `BETTER_AUTH_SECRET`).
+2. Validate your configuration (secrets are automatically masked):
 
 ```bash
-1. npx shadcn-ui@latest add button
-added @radix-ui/react-slot
-2. npx shadcn-ui@latest add form
-added react-hook-form, zod, @hookform/resolvers, @radix-ui/react-label
-3. npx shadcn-ui@latest add dropdown-menu
-added @radix-ui/react-dropdown-menu
-4. npx shadcn-ui@latest add react-avatar
-added @radix-ui/react-avatar
-5. npx shadcn-ui@latest add sooner
-added next-themes & sooner
-6. npx shadcn-ui@latest add switch
-added @radix-ui/react-switch
-7. npx shadcn-ui@latest add select
-added @radix-ui/react-select
-8. npx shadcn-ui@latest add dialog
-added @radix-ui/react-dialog
-9. npx shadcn-ui@latest add input
--nothing added
-10. npx shadcn-ui@latest add badge
--nothing added
-11. npx shadcn-ui@latest add card
--nothing added
+bunx varlock load
 ```
 
-## DB package & Auth package
-
-Install prisma
-
--  [prisma](https://www.prisma.io/) - `bun add -D prisma@latest`,
--  [@auth/prisma-adapter](https://www.npmjs.com/package/@auth/prisma-adapter) - `bun add @auth/prisma-adapter`
--  [next-auth](https://authjs.dev/) v5 beta -` bun add next-auth@beta`
-
-Then initialize prisma
-
--  `npx prisma init`
-
-Automatically install packages
-
--  `@prisma/client@latest`
--  create `db.ts` and call `prisma client` package ("./lib/db.ts")
-
-In .env file, add the following:
+3. Regenerate TypeScript environment declarations (`src/env.d.ts`) whenever `.env.schema` changes:
 
 ```bash
-DATABASE_URL="your_db_url"
-AUTH_SECRET="" // generate secret using **npx auth secret**
+bunx varlock codegen
 ```
 
-Create `middleware.ts`, `auth.ts`, and `auth.config.ts` (root folder)
-Create `routes.ts` (root folder) for `auth routes` and `public routes`
-Create database name in neon postgresql `https://console.neon.tech/app/welcome`
+## Commands
 
-Then add scripts in package.json :
-
--  `"postinstall": "prisma generate"`
--  `"db:generate": "npx prisma generate"`
--  `"db:migrate": "npx prisma migrate dev"`
--  `"db:studio": "npx prisma studio"`
-
-If you want to use the `auth` function in the layout, you can use the following code:
-
-```typescript
-// layout.tsx (root folder)
-import { auth } from "@/auth"
-
-const session = await auth()
-
-return (
-   <SessionProvider session={session}>
-      <html lang="en">
-         <body className={inter.className}>{children}</body>
-      </html>
-   </SessionProvider>
-)
+```bash
+bun install                                                  # Install dependencies (writes bun.lock)
+bun run db:generate                                          # Generate Prisma v7 client into src/generated/prisma
+bunx varlock run -- bunx prisma migrate dev --name init      # Apply initial PostgreSQL schema migration
+bun run dev                                                  # Start Next.js 16 dev server (Turbopack + varlock)
+bun run build                                                # Production build
+bun run lint                                                 # Run ESLint v9 flat config
+bun run typecheck                                            # Run TypeScript strict typecheck
+bun run format:check                                         # Verify Prettier formatting
+bun test                                                     # Run Bun unit tests
 ```
 
-## Resend Package Email
+## Architecture Specifications
 
-Create a new account in Resend using email
-
-Open official documentations and choose `Next` quick start
-Link: [Resend](https://resend.io/)
-
-Install `Resend package` in the project
-`bun add resend`
-
-Create `mail.ts` in `lib` folder and add the following code
-
-```typescript
-import { Resend } from "resend"
-
-const resend = new Resend(process.env.RESEND_API_KEY)
-const domain = process.env.RESEND_DOMAIN
-
-// other code
-```
+All design decisions and build specifications live in [`docs/specs/`](docs/specs/) alongside the living roadmap in [`docs/scope/scope.md`](docs/scope/scope.md) and visual tokens in [`design.md`](design.md).
