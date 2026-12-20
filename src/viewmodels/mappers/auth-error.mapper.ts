@@ -52,6 +52,23 @@ const AUTH_ERROR_CODE_MAP: Readonly<Record<string, MappedAuthError>> = {
       message: "Too many attempts. Please wait a moment before trying again.",
       requiresVerification: false,
    },
+   FAILED_TO_UNLINK_LAST_ACCOUNT: {
+      message:
+         "You cannot unlink your only sign-in method. Add another provider or set a password first.",
+      requiresVerification: false,
+   },
+   ACCOUNT_NOT_FOUND: {
+      message: "That connected provider account could not be found.",
+      requiresVerification: false,
+   },
+   CHANGE_EMAIL_DISABLED: {
+      message: "Email address updates are currently disabled for this workspace.",
+      requiresVerification: false,
+   },
+   SESSION_EXPIRED: {
+      message: "Please sign in again recently before performing this security-sensitive action.",
+      requiresVerification: false,
+   },
 }
 
 interface StructuredErrorLike {

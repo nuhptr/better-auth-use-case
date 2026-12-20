@@ -20,10 +20,10 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 5   | Email and password sign up, sign in, and route protection | Slice 1    | done        |
 | 6   | Email verification                                        | Slice 2    | done        |
 | 7   | Forgot and reset password                                 | Slice 2    | done        |
-| 8   | Social OAuth sign in and account linking                  | Slice 3    | planned     |
-| 9   | Two factor authentication                                 | Slice 3    | planned     |
-| 10  | Account profile and security settings                     | Slice 4    | planned     |
-| 11  | Permission based access control                           | Slice 4    | planned     |
+| 8   | Social OAuth sign in and account linking                  | Slice 3    | done        |
+| 9   | Two factor authentication                                 | Slice 3    | done        |
+| 10  | Account profile and security settings                     | Slice 4    | done        |
+| 11  | Permission based access control                           | Slice 4    | done        |
 | 12  | Session and device management                             | Slice 5    | planned     |
 | 13  | Passwordless sign in                                      | Slice 5    | planned     |
 | 14  | Multi tenant organizations and member invitations         | Slice 5    | planned     |
@@ -114,35 +114,47 @@ Spec [0005](../specs/0005-email-verification-and-password-recovery.md) · code i
 
 ## Slice 3: Social sign in and two factor security
 
-### 8. Social OAuth sign in and account linking · needs a decision
+### 8. Social OAuth sign in and account linking · done
 
 Sign in with GitHub and Google, handle account linking and duplicate email conflicts cleanly, and surface OAuth error states.
 **Done when:** users can sign in with GitHub or Google, sessions persist identically to credential accounts, and OAuth errors render clear messages without dead ends.
 
-- [ ] Design it (spec): `/architect social oauth sign in and account linking`
+- [x] Design it (spec): `/architect social oauth sign in and account linking`
+- [x] Build it: `/develop social oauth sign in and account linking`
 
-### 9. Two factor authentication · needs a decision
+Spec [0006](../specs/0006-social-oauth-and-two-factor-authentication.md) · code in `src/views/components/social-auth-buttons.tsx`, `src/app/auth/error/`
+
+### 9. Two factor authentication · done
 
 Add an optional second verification factor during sign in with enrollment, confirmation, and recovery codes.
 **Done when:** users can enable and disable two factor protection, signing in prompts for a valid second factor code, and invalid or expired codes are rejected cleanly.
 
-- [ ] Design it (spec): `/architect two factor authentication`
+- [x] Design it (spec): `/architect two factor authentication`
+- [x] Build it: `/develop two factor authentication`
+
+Spec [0006](../specs/0006-social-oauth-and-two-factor-authentication.md) · code in `src/app/auth/two-factor/`, `src/views/sections/two-factor-challenge-section.tsx`
 
 ## Slice 4: Profile settings and permission based access control
 
-### 10. Account profile and security settings · needs a decision
+### 10. Account profile and security settings · done
 
 Provide a minimalist settings view through ViewModels where users manage display name, email, password, and two factor status.
 **Done when:** authenticated users can update profile fields, change password (for credential accounts), toggle two factor protection, and see immediate accessible feedback.
 
-- [ ] Design it (spec): `/architect account profile and security settings`
+- [x] Design it (spec): `/architect account profile and security settings`
+- [x] Build it: `/develop account profile and security settings`
 
-### 11. Permission based access control · needs a decision
+Spec [0007](../specs/0007-account-settings-and-permission-based-access-control.md) · code in `src/app/settings/`, `src/viewmodels/actions/settings.actions.ts`
+
+### 11. Permission based access control · done
 
 Replace hardcoded `ADMIN` and `USER` role checks with granular permission checks across routes, server handlers, and UI controls.
 **Done when:** access decisions evaluate granular permissions rather than role strings, unauthorized actions are blocked on both server and UI, and permission definitions are centralized.
 
-- [ ] Design it (spec): `/architect permission based access control`
+- [x] Design it (spec): `/architect permission based access control`
+- [x] Build it: `/develop permission based access control`
+
+Spec [0007](../specs/0007-account-settings-and-permission-based-access-control.md) · code in `src/services/guards/permission.guard.ts`, `src/views/components/permission-gate.tsx`, `src/app/admin/access-control/`
 
 ## Slice 5: Expanded authentication use cases
 

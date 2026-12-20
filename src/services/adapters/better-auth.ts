@@ -85,6 +85,11 @@ export const betterAuthInstance = betterAuth({
          })
       },
    },
+   user: {
+      changeEmail: {
+         enabled: true,
+      },
+   },
    socialProviders: buildSocialProviders(),
    account: {
       accountLinking: {
