@@ -17,9 +17,9 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 2   | Coding standards and tooling                              | Foundation | done        |
 | 3   | Identity and authorization data model                     | Foundation | done        |
 | 4   | Minimalist design system and UI primitives                | Foundation | done        |
-| 5   | Email and password sign up, sign in, and route protection | Slice 1    | planned     |
-| 6   | Email verification                                        | Slice 2    | planned     |
-| 7   | Forgot and reset password                                 | Slice 2    | planned     |
+| 5   | Email and password sign up, sign in, and route protection | Slice 1    | done        |
+| 6   | Email verification                                        | Slice 2    | done        |
+| 7   | Forgot and reset password                                 | Slice 2    | done        |
 | 8   | Social OAuth sign in and account linking                  | Slice 3    | planned     |
 | 9   | Two factor authentication                                 | Slice 3    | planned     |
 | 10  | Account profile and security settings                     | Slice 4    | planned     |
@@ -80,28 +80,37 @@ Spec [0003](../specs/0003-minimalist-design-system-and-ui-primitives.md) · code
 
 ## Slice 1: Core auth loop
 
-### 5. Email and password sign up, sign in, and route protection · needs a decision
+### 5. Email and password sign up, sign in, and route protection · done
 
 The walking skeleton through every MVVM layer: register with email and password, sign in, persist a real session, access a protected route, and sign out.
 **Done when:** a user can register, sign in, reach a protected view, get redirected when unauthenticated, and sign out with full keyboard accessibility and clear validation errors.
 
-- [ ] Design it (spec): `/architect email and password sign up sign in and route protection`
+- [x] Design it (spec): `/architect email and password sign up sign in and route protection`
+- [x] Build it: `/develop email and password sign up sign in and route protection`
+
+Spec [0004](../specs/0004-core-email-password-auth-and-route-protection.md) · code in `src/proxy.ts`, `src/viewmodels/actions/auth.actions.ts`, `src/app/auth/`, `src/app/dashboard/`
 
 ## Slice 2: Verification and account recovery
 
-### 6. Email verification · needs a decision
+### 6. Email verification · done
 
 Verify ownership of email addresses on sign up and email updates before granting credential access.
 **Done when:** registration sends a verification email, clicking the link marks the email verified, expired or invalid tokens show clear recovery actions, and unverified credential sign in is blocked.
 
-- [ ] Design it (spec): `/architect email verification`
+- [x] Design it (spec): `/architect email verification`
+- [x] Build it: `/develop email verification`
 
-### 7. Forgot and reset password · needs a decision
+Spec [0005](../specs/0005-email-verification-and-password-recovery.md) · code in `src/app/auth/verify-email/`, `src/views/sections/verify-email-section.tsx`
+
+### 7. Forgot and reset password · done
 
 Let users who forgot their password request a time limited reset link and set a new password safely.
 **Done when:** requesting a reset sends a one time link without leaking account existence, valid links update the password and invalidate old tokens, and invalid links show an accessible error state.
 
-- [ ] Design it (spec): `/architect forgot and reset password`
+- [x] Design it (spec): `/architect forgot and reset password`
+- [x] Build it: `/develop forgot and reset password`
+
+Spec [0005](../specs/0005-email-verification-and-password-recovery.md) · code in `src/app/auth/forgot-password/`, `src/app/auth/reset-password/`
 
 ## Slice 3: Social sign in and two factor security
 
