@@ -16,6 +16,10 @@
 # production
 /build
 
+# generated files
+/src/generated/
+/src/env.d.ts
+
 # misc
 .DS_Store
 *.pem

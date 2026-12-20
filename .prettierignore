@@ -1,0 +1,23 @@
+# Dependencies & lockfiles
+node_modules/
+bun.lock
+bun.lockb
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+*.lock
+
+# Next.js & build outputs
+.next/
+out/
+build/
+dist/
+coverage/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+
+# Generated database migrations
+prisma/migrations/
+
+*.md
