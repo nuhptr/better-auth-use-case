@@ -8,6 +8,28 @@ interface GlobalPrismaHolder {
 }
 
 const globalPrismaHolder = globalThis as unknown as GlobalPrismaHolder
+const LEGACY_SSL_MODES = new Set(["prefer", "require", "verify-ca"])
+
+/**
+ * Normalizes legacy PostgreSQL SSL mode query parameters (`prefer`, `require`,
+ * `verify-ca`) to explicit `verify-full` so pg-connection-string keeps strict
+ * TLS verification without emitting pg v9 deprecation warnings.
+ */
+function normalizePostgresConnectionUrl(rawConnectionUrl: string): string {
+   try {
+      const parsedConnectionUrl = new URL(rawConnectionUrl)
+      const currentSslMode = parsedConnectionUrl.searchParams.get("sslmode")?.toLowerCase()
+
+      if (currentSslMode && LEGACY_SSL_MODES.has(currentSslMode)) {
+         parsedConnectionUrl.searchParams.set("sslmode", "verify-full")
+         return parsedConnectionUrl.toString()
+      }
+
+      return rawConnectionUrl
+   } catch {
+      return rawConnectionUrl
+   }
+}
 
 /**
  * Instantiates a Prisma v7 client backed by the official PostgreSQL driver
@@ -15,7 +37,7 @@ const globalPrismaHolder = globalThis as unknown as GlobalPrismaHolder
  */
 function createPrismaClient(): PrismaClient {
    const connectionPool = new Pool({
-      connectionString: ENV.DATABASE_URL,
+      connectionString: normalizePostgresConnectionUrl(ENV.DATABASE_URL),
    })
 
    const postgresAdapter = new PrismaPg(connectionPool)
