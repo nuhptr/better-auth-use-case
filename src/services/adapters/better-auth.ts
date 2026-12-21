@@ -143,7 +143,11 @@ export const betterAuthInstance = betterAuth({
       accountLinking: {
          enabled: true,
          trustedProviders: ["github", "google"],
+         allowDifferentEmails: true,
       },
+   },
+   onAPIError: {
+      errorURL: "/auth/error",
    },
    session: {
       cookieCache: {

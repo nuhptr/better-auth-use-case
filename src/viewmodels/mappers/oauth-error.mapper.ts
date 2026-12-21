@@ -57,6 +57,13 @@ const OAUTH_ERROR_PRESENTATION_MAP: Readonly<Record<string, OAuthErrorPresentati
       recoveryHint:
          "Sign in with the account that already owns this provider connection, or choose a different provider account.",
    },
+   email_does_not_match: {
+      title: "Account email does not match",
+      description:
+         "The email address returned by the provider does not match your currently signed-in account.",
+      recoveryHint:
+         "Verify that you selected the intended provider account, or try linking again from Profile & Security settings.",
+   },
 }
 
 /**

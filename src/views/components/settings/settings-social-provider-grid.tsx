@@ -32,6 +32,7 @@ export function SettingsSocialProviderGrid({
          const linkResponse = await betterAuthClient.linkSocial({
             provider,
             callbackURL: "/settings",
+            errorCallbackURL: "/auth/error",
          })
 
          if (linkResponse.error) {
