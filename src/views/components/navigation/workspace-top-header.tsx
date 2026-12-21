@@ -1,7 +1,7 @@
 "use client"
 
 import { usePathname } from "next/navigation"
-import { HeaderAccountControl } from "@views/components/header-account-control"
+import { HeaderAccountControl } from "@views/components/navigation/header-account-control"
 
 interface RouteHeaderDescriptor {
    readonly categoryLabel: string

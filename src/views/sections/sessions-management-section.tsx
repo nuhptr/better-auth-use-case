@@ -9,7 +9,7 @@ import {
    revokeOtherSessionsAction,
    revokeSingleSessionAction,
 } from "@viewmodels/actions/session.actions"
-import { PermissionGate } from "@views/components/permission-gate"
+import { PermissionGate } from "@views/components/access-control/permission-gate"
 import {
    Alert,
    Badge,

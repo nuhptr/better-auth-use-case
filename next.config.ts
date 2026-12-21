@@ -1,13 +1,17 @@
 import type { NextConfig } from "next"
 import { varlockNextConfigPlugin } from "@varlock/nextjs-integration/plugin"
 
+const isDevelopmentMode = process.env.NODE_ENV !== "production"
+
 const CONTENT_SECURITY_POLICY_DIRECTIVES: readonly string[] = [
    "default-src 'self'",
-   "script-src 'self' 'unsafe-inline'",
+   isDevelopmentMode
+      ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
+      : "script-src 'self' 'unsafe-inline'",
    "style-src 'self' 'unsafe-inline'",
    "font-src 'self' https://fonts.gstatic.com",
    "img-src 'self' data: https:",
-   "connect-src 'self'",
+   isDevelopmentMode ? "connect-src 'self' ws: wss:" : "connect-src 'self'",
    "frame-ancestors 'none'",
    "base-uri 'self'",
    "form-action 'self' https://github.com https://accounts.google.com",

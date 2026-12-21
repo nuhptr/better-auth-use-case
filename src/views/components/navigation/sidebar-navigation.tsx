@@ -11,7 +11,7 @@ import {
    UserRound,
    type LucideIcon,
 } from "lucide-react"
-import { HeaderAccountControl } from "@views/components/header-account-control"
+import { HeaderAccountControl } from "@views/components/navigation/header-account-control"
 
 interface SidebarNavigationItem {
    readonly href: string
