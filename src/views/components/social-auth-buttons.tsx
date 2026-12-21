@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { sanitizeCallbackUrl } from "@models/routes.model"
 import { betterAuthClient } from "@services/adapters/better-auth.client"
 import { Alert, Button } from "@views/components/ui"
 
@@ -50,8 +51,7 @@ export function SocialAuthButtons({ callbackUrl }: SocialAuthButtonsProperties) 
    const [pendingProvider, setPendingProvider] = useState<SocialAuthProvider | null>(null)
    const [socialErrorMessage, setSocialErrorMessage] = useState<string | null>(null)
 
-   const resolvedCallbackUrl =
-      callbackUrl && callbackUrl.trim().length > 0 ? callbackUrl : "/dashboard"
+   const resolvedCallbackUrl = sanitizeCallbackUrl(callbackUrl)
 
    async function handleSocialSignIn(provider: SocialAuthProvider) {
       setPendingProvider(provider)

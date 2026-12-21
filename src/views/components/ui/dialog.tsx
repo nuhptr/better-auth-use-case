@@ -2,6 +2,7 @@
 
 import { useEffect, useId } from "react"
 import type { MouseEvent, ReactNode } from "react"
+import { createPortal } from "react-dom"
 import { X } from "lucide-react"
 
 /**
@@ -17,8 +18,9 @@ export interface DialogProperties {
 }
 
 /**
- * Minimalist accessible modal dialog with a dimmed backdrop, role="dialog",
- * aria-modal="true", Escape key dismissal, and a keyboard-accessible close button.
+ * Minimalist accessible modal dialog portaled directly to document.body so
+ * ancestor backdrop-filter or transform rules never clip fixed full-viewport
+ * positioning. Supports role="dialog", aria-modal="true", and Escape dismissal.
  */
 export function Dialog({
    isOpen,
@@ -49,7 +51,7 @@ export function Dialog({
       }
    }, [isOpen, onClose])
 
-   if (!isOpen) {
+   if (!isOpen || typeof document === "undefined") {
       return null
    }
 
@@ -59,7 +61,7 @@ export function Dialog({
       }
    }
 
-   return (
+   return createPortal(
       <div
          onClick={handleBackdropClick}
          className="fixed inset-0 z-50 flex items-center justify-center bg-ink-primary/35 p-4 backdrop-blur-xs"
@@ -69,9 +71,9 @@ export function Dialog({
             aria-modal="true"
             aria-labelledby={titleElementId}
             aria-describedby={description ? descriptionElementId : undefined}
-            className="w-full max-w-md rounded-2xl border border-hairline bg-surface-elevated shadow-sm"
+            className="flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-hairline bg-surface-elevated shadow-lg"
          >
-            <div className="flex items-start justify-between gap-4 border-b border-hairline px-6 py-4">
+            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-hairline px-6 py-4">
                <div className="space-y-1">
                   <h2
                      id={titleElementId}
@@ -90,20 +92,21 @@ export function Dialog({
                   type="button"
                   onClick={onClose}
                   aria-label="Close dialog"
-                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-transparent text-ink-secondary transition-colors hover:bg-surface hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                  className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-transparent text-ink-secondary transition-colors hover:bg-surface hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                >
                   <X className="size-4" aria-hidden="true" />
                </button>
             </div>
 
-            {children ? <div className="px-6 py-5">{children}</div> : null}
+            {children ? <div className="overflow-y-auto px-6 py-5">{children}</div> : null}
 
             {footer ? (
-               <div className="flex items-center justify-end gap-2 border-t border-hairline px-6 py-4">
+               <div className="flex shrink-0 items-center justify-center gap-2 border-t border-hairline bg-surface/60 px-6 py-4">
                   {footer}
                </div>
             ) : null}
          </div>
-      </div>
+      </div>,
+      document.body
    )
 }

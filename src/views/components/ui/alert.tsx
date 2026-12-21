@@ -16,7 +16,7 @@ export interface AlertProperties extends HTMLAttributes<HTMLDivElement> {
 }
 
 const ALERT_TONE_STYLES: Record<AlertTone, string> = {
-   info: "border-info-border bg-info-surface text-info-ink",
+   info: "border-hairline bg-surface text-ink-secondary",
    success: "border-success-border bg-success-surface text-success-ink",
    warning: "border-warning-border bg-warning-surface text-warning-ink",
    error: "border-danger-border bg-danger-surface text-danger-ink",
@@ -35,7 +35,7 @@ function renderAlertIcon(tone: AlertTone) {
          return <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       case "info":
       default:
-         return <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+         return <Info className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
    }
 }
 
@@ -63,7 +63,17 @@ export function Alert({
       <div role={ariaRole} className={composedClassName} {...containerAttributes}>
          {renderAlertIcon(tone)}
          <div className="min-w-0 flex-1 space-y-1">
-            {title ? <p className="font-semibold leading-snug">{title}</p> : null}
+            {title ? (
+               <p
+                  className={
+                     tone === "info"
+                        ? "font-semibold leading-snug text-ink-primary"
+                        : "font-semibold leading-snug"
+                  }
+               >
+                  {title}
+               </p>
+            ) : null}
             {children ? <div className="leading-relaxed">{children}</div> : null}
          </div>
       </div>

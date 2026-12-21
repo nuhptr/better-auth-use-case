@@ -4,6 +4,7 @@ import { useActionState, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Fingerprint, Mail } from "lucide-react"
 import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms.model"
+import { sanitizeCallbackUrl } from "@models/routes.model"
 import { betterAuthClient } from "@services/adapters/better-auth.client"
 import { sendMagicLinkAction } from "@viewmodels/actions/passwordless.actions"
 import { Alert, Button, FieldError, Input, Label, Separator } from "@views/components/ui"
@@ -33,10 +34,7 @@ export function PasswordlessAuthPanel({ callbackUrl }: PasswordlessAuthPanelProp
    const [passkeyStatusMessage, setPasskeyStatusMessage] = useState<string | null>(null)
 
    const emailErrorMessage = magicLinkState.fieldErrors?.email
-   const destinationPath =
-      callbackUrl && callbackUrl.startsWith("/") && !callbackUrl.startsWith("//")
-         ? callbackUrl
-         : "/dashboard"
+   const destinationPath = sanitizeCallbackUrl(callbackUrl)
 
    async function handlePasskeySignIn() {
       setIsPasskeyPending(true)
@@ -71,7 +69,9 @@ export function PasswordlessAuthPanel({ callbackUrl }: PasswordlessAuthPanelProp
    return (
       <div className="space-y-5">
          <form action={submitMagicLinkAction} className="space-y-4">
-            {callbackUrl ? <input type="hidden" name="callbackUrl" value={callbackUrl} /> : null}
+            {callbackUrl ? (
+               <input type="hidden" name="callbackUrl" value={destinationPath} />
+            ) : null}
 
             {magicLinkState.status === "success" && magicLinkState.message ? (
                <Alert tone="success" title="Magic link sent">

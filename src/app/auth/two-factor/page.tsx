@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { sanitizeCallbackUrl } from "@models/routes.model"
 import { AuthCardLayout } from "@views/layouts/auth-card-layout"
 import { TwoFactorChallengeSection } from "@views/sections/two-factor-challenge-section"
 
@@ -12,10 +13,25 @@ export const metadata: Metadata = {
 }
 
 /**
- * Thin App Router page presenting the minimalist two-factor authentication
- * verification flow inside AuthCardLayout.
+ * Props accepted by the TwoFactorChallengePage route.
  */
-export default function TwoFactorChallengePage() {
+export interface TwoFactorChallengePageProperties {
+   readonly searchParams: Promise<Record<string, string | string[] | undefined>>
+}
+
+/**
+ * Thin App Router page presenting the minimalist two-factor authentication
+ * verification flow inside AuthCardLayout while preserving a sanitized
+ * post-verification callback destination.
+ */
+export default async function TwoFactorChallengePage({
+   searchParams,
+}: TwoFactorChallengePageProperties) {
+   const resolvedSearchParameters = await searchParams
+   const rawCallbackValue = resolvedSearchParameters.callbackUrl
+   const rawCallbackUrl = Array.isArray(rawCallbackValue) ? rawCallbackValue[0] : rawCallbackValue
+   const safeCallbackUrl = sanitizeCallbackUrl(rawCallbackUrl)
+
    return (
       <AuthCardLayout
          title="Two-factor verification"
@@ -32,7 +48,7 @@ export default function TwoFactorChallengePage() {
             </p>
          }
       >
-         <TwoFactorChallengeSection />
+         <TwoFactorChallengeSection callbackUrl={safeCallbackUrl} />
       </AuthCardLayout>
    )
 }

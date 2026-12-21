@@ -16,7 +16,6 @@ export interface ParsedUserAgent {
  */
 export interface RawSessionMetadata {
    readonly id: string
-   readonly token: string
    readonly userAgent?: string | null
    readonly ipAddress?: string | null
    readonly createdAt: Date | string
@@ -180,7 +179,6 @@ export function mapSessionToDeviceItem(
 
    return {
       sessionId: rawSession.id,
-      token: rawSession.token,
       isCurrentSession: rawSession.id === currentSessionId,
       deviceLabel: parsedUserAgent.deviceLabel,
       browserLabel: parsedUserAgent.browserLabel,

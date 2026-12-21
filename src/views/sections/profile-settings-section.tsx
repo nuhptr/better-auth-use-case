@@ -661,7 +661,7 @@ export function ProfileSettingsSection({
                   ) : pendingEnrollment ? (
                      <div className="space-y-5">
                         <div className="space-y-2 rounded-xl border border-hairline bg-surface p-4">
-                           <p className="text-xs font-semibold tracking-wide text-ink-secondary uppercase">
+                           <p className="font-mono text-[11px] font-medium tracking-widest text-ink-secondary uppercase">
                               Authenticator setup URI
                            </p>
                            <p className="break-all rounded-lg border border-hairline bg-canvas p-3 font-mono text-xs text-ink-primary select-all">
@@ -670,7 +670,7 @@ export function ProfileSettingsSection({
                         </div>
 
                         <div className="space-y-2 rounded-xl border border-hairline bg-surface p-4">
-                           <p className="text-xs font-semibold tracking-wide text-ink-secondary uppercase">
+                           <p className="font-mono text-[11px] font-medium tracking-widest text-ink-secondary uppercase">
                               Backup recovery codes (store safely)
                            </p>
                            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -799,28 +799,34 @@ export function ProfileSettingsSection({
                   grantedPermissions={grantedPermissions}
                   requiredPermission={PERMISSION_CODES.SECURITY_MANAGE}
                >
-                  <div className="flex flex-wrap items-center gap-2.5 border-t border-hairline pt-4">
-                     <Button
-                        type="button"
-                        variant="secondary"
-                        size="sm"
-                        isLoading={linkingProvider === "github"}
-                        disabled={linkingProvider !== null || connectedProviderIds.has("github")}
-                        onClick={() => handleLinkSocialProvider("github")}
-                     >
-                        {connectedProviderIds.has("github") ? "GitHub linked" : "Link GitHub"}
-                     </Button>
+                  <div className="grid grid-cols-1 gap-3 border-t border-hairline pt-4 sm:grid-cols-2">
+                     <div className="flex items-center justify-between gap-3 rounded-xl border border-hairline bg-surface px-3.5 py-2.5">
+                        <span className="text-sm font-medium text-ink-primary">GitHub</span>
+                        <Button
+                           type="button"
+                           variant={connectedProviderIds.has("github") ? "secondary" : "primary"}
+                           size="sm"
+                           isLoading={linkingProvider === "github"}
+                           disabled={linkingProvider !== null || connectedProviderIds.has("github")}
+                           onClick={() => handleLinkSocialProvider("github")}
+                        >
+                           {connectedProviderIds.has("github") ? "Connected" : "Connect"}
+                        </Button>
+                     </div>
 
-                     <Button
-                        type="button"
-                        variant="secondary"
-                        size="sm"
-                        isLoading={linkingProvider === "google"}
-                        disabled={linkingProvider !== null || connectedProviderIds.has("google")}
-                        onClick={() => handleLinkSocialProvider("google")}
-                     >
-                        {connectedProviderIds.has("google") ? "Google linked" : "Link Google"}
-                     </Button>
+                     <div className="flex items-center justify-between gap-3 rounded-xl border border-hairline bg-surface px-3.5 py-2.5">
+                        <span className="text-sm font-medium text-ink-primary">Google</span>
+                        <Button
+                           type="button"
+                           variant={connectedProviderIds.has("google") ? "secondary" : "primary"}
+                           size="sm"
+                           isLoading={linkingProvider === "google"}
+                           disabled={linkingProvider !== null || connectedProviderIds.has("google")}
+                           onClick={() => handleLinkSocialProvider("google")}
+                        >
+                           {connectedProviderIds.has("google") ? "Connected" : "Connect"}
+                        </Button>
+                     </div>
                   </div>
                </PermissionGate>
             </CardContent>

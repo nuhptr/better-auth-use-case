@@ -7,7 +7,7 @@ import { assignRoleSchema, revokeRoleAssignmentSchema } from "@models/settings.m
 import { prismaPermissionService } from "@services/adapters/permission.adapter"
 import { prismaClient } from "@services/adapters/prisma.client"
 import { evaluatePermission } from "@services/guards/permission.guard"
-import { requireAuthenticatedSession } from "@services/guards/session.guard"
+import { requireStrictAuthenticatedSession } from "@services/guards/session.guard"
 import { mapAuthErrorMessage } from "@viewmodels/mappers/auth-error.mapper"
 
 interface StarterAccessRoleBlueprint {
@@ -67,9 +67,10 @@ function readFormField(formData: FormData, fieldName: string): string {
 /**
  * Server Action ViewModel that idempotently seeds the granular permission
  * catalog and starter PBAC access roles (`Standard Member`, `Workspace
- * Coordinator`, `Security Administrator`). When the authenticated caller has
- * no PBAC role assignments yet, bootstraps `Security Administrator` on the
- * caller so access-control administration can be verified end-to-end.
+ * Coordinator`, `Security Administrator`). Bootstrapping `Security
+ * Administrator` onto the caller is strictly permitted only when zero global
+ * `UserAccessRole` assignments exist system-wide; once any assignment exists,
+ * `access-control:manage` is enforced.
  */
 export async function seedDefaultAccessRolesAction(
    previousState: AuthActionState,
@@ -78,7 +79,19 @@ export async function seedDefaultAccessRolesAction(
    void previousState
    void formData
 
-   const sessionSnapshot = await requireAuthenticatedSession()
+   const sessionSnapshot = await requireStrictAuthenticatedSession()
+   const globalAssignmentCount = await prismaClient.userAccessRole.count()
+
+   if (globalAssignmentCount > 0) {
+      const guardResult = await evaluatePermission(PERMISSION_CODES.ACCESS_CONTROL_MANAGE)
+
+      if (!guardResult.authorized) {
+         return {
+            status: "error",
+            message: "You do not have permission to seed or sync access-control roles.",
+         }
+      }
+   }
 
    try {
       const permissionIdByCode = new Map<PermissionCode, string>()
@@ -143,15 +156,9 @@ export async function seedDefaultAccessRolesAction(
          }
       }
 
-      const existingAssignmentCount = await prismaClient.userAccessRole.count({
-         where: {
-            userId: sessionSnapshot.user.id,
-         },
-      })
-
       let bootstrappedCaller = false
 
-      if (existingAssignmentCount === 0 && securityAdministratorRoleId) {
+      if (globalAssignmentCount === 0 && securityAdministratorRoleId) {
          await prismaPermissionService.assignRoleToUser(
             sessionSnapshot.user.id,
             securityAdministratorRoleId,
@@ -181,8 +188,8 @@ export async function seedDefaultAccessRolesAction(
 
 /**
  * Server Action ViewModel for assigning a PBAC access role to a user globally
- * or within a specific organization workspace. Enforces
- * `access-control:manage` via `evaluatePermission`.
+ * or within a specific organization workspace. Enforces a non-cached session
+ * and `access-control:manage` via `evaluatePermission`.
  */
 export async function assignRoleAction(
    previousState: AuthActionState,
@@ -190,6 +197,7 @@ export async function assignRoleAction(
 ): Promise<AuthActionState> {
    void previousState
 
+   await requireStrictAuthenticatedSession()
    const guardResult = await evaluatePermission(PERMISSION_CODES.ACCESS_CONTROL_MANAGE)
 
    if (!guardResult.authorized) {
@@ -239,8 +247,9 @@ export async function assignRoleAction(
 
 /**
  * Server Action ViewModel for revoking an existing PBAC user-to-role
- * assignment by identifier. Enforces `access-control:manage` via
- * `evaluatePermission`.
+ * assignment by identifier. Enforces a non-cached session,
+ * `access-control:manage` via `evaluatePermission`, and prevents revoking the
+ * last remaining system-wide `access-control:manage` assignment.
  */
 export async function revokeRoleAssignmentAction(
    previousState: AuthActionState,
@@ -248,6 +257,7 @@ export async function revokeRoleAssignmentAction(
 ): Promise<AuthActionState> {
    void previousState
 
+   await requireStrictAuthenticatedSession()
    const guardResult = await evaluatePermission(PERMISSION_CODES.ACCESS_CONTROL_MANAGE)
 
    if (!guardResult.authorized) {
@@ -270,6 +280,67 @@ export async function revokeRoleAssignmentAction(
    }
 
    try {
+      const targetAssignment = await prismaClient.userAccessRole.findUnique({
+         where: {
+            id: parsedInput.data.assignmentId,
+         },
+         select: {
+            id: true,
+            role: {
+               select: {
+                  permissions: {
+                     select: {
+                        permission: {
+                           select: {
+                              code: true,
+                           },
+                        },
+                     },
+                  },
+               },
+            },
+         },
+      })
+
+      if (!targetAssignment) {
+         return {
+            status: "error",
+            message: "That role assignment could not be found.",
+         }
+      }
+
+      const grantsAccessControlManage = targetAssignment.role.permissions.some(
+         (rolePermission) =>
+            rolePermission.permission.code === PERMISSION_CODES.ACCESS_CONTROL_MANAGE
+      )
+
+      if (grantsAccessControlManage) {
+         const remainingAdminAssignmentCount = await prismaClient.userAccessRole.count({
+            where: {
+               id: {
+                  not: targetAssignment.id,
+               },
+               role: {
+                  permissions: {
+                     some: {
+                        permission: {
+                           code: PERMISSION_CODES.ACCESS_CONTROL_MANAGE,
+                        },
+                     },
+                  },
+               },
+            },
+         })
+
+         if (remainingAdminAssignmentCount === 0) {
+            return {
+               status: "error",
+               message:
+                  "Cannot revoke the last remaining assignment granting access-control management.",
+            }
+         }
+      }
+
       await prismaPermissionService.revokeRoleFromUser(parsedInput.data.assignmentId)
 
       revalidatePath("/admin/access-control")

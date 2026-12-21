@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { hasPermission, PERMISSION_CODES } from "@models/permission.model"
 import type { AccessControlUserSummary } from "@models/settings.model"
 import { prismaPermissionService } from "@services/adapters/permission.adapter"
 import { prismaClient } from "@services/adapters/prisma.client"
@@ -17,31 +18,45 @@ export const metadata: Metadata = {
 
 /**
  * Thin App Router Server Component enforcing an authenticated session,
- * resolving effective permissions, persisted roles, and workspace users, and
- * rendering AccessControlSection inside AppShellLayout.
+ * resolving effective permissions before conditionally querying persisted roles
+ * and workspace users when `access-control:read` is granted, and rendering
+ * AccessControlSection inside AppShellLayout.
  */
 export default async function AccessControlPage() {
    const sessionSnapshot = await requireAuthenticatedSession()
 
-   const [grantedPermissionSet, roles, userRecords] = await Promise.all([
+   const [grantedPermissionSet, assignmentCount] = await Promise.all([
       prismaPermissionService.getUserPermissions(sessionSnapshot.user.id),
-      prismaPermissionService.listRolesWithPermissions(),
-      prismaClient.user.findMany({
-         orderBy: {
-            createdAt: "asc",
-         },
-         include: {
-            accessRoles: {
-               include: {
-                  role: true,
-               },
-               orderBy: {
-                  assignedAt: "asc",
-               },
-            },
-         },
-      }),
+      prismaClient.userAccessRole.count(),
    ])
+
+   const hasAnyAssignments = assignmentCount > 0
+   const canBootstrapAccessControl = !hasAnyAssignments
+   const canReadAccessControl = hasPermission(
+      grantedPermissionSet,
+      PERMISSION_CODES.ACCESS_CONTROL_READ
+   )
+
+   const [roles, userRecords] = canReadAccessControl
+      ? await Promise.all([
+           prismaPermissionService.listRolesWithPermissions(),
+           prismaClient.user.findMany({
+              orderBy: {
+                 createdAt: "asc",
+              },
+              include: {
+                 accessRoles: {
+                    include: {
+                       role: true,
+                    },
+                    orderBy: {
+                       assignedAt: "asc",
+                    },
+                 },
+              },
+           }),
+        ])
+      : [[], []]
 
    const users: readonly AccessControlUserSummary[] = userRecords.map((userRecord) => ({
       id: userRecord.id,
@@ -72,6 +87,7 @@ export default async function AccessControlPage() {
                grantedPermissions={Array.from(grantedPermissionSet)}
                roles={roles}
                users={users}
+               canBootstrapAccessControl={canBootstrapAccessControl}
             />
          </div>
       </AppShellLayout>

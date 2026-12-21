@@ -117,7 +117,7 @@ function SessionRowCard({ sessionItem, canManageSessions }: SessionRowCardProper
 
             {!sessionItem.isCurrentSession && canManageSessions ? (
                <form action={submitRevokeAction} className="shrink-0">
-                  <input type="hidden" name="sessionToken" value={sessionItem.token} />
+                  <input type="hidden" name="sessionId" value={sessionItem.sessionId} />
                   <Button type="submit" variant="destructive" size="sm" isLoading={isRevoking}>
                      <LogOut className="size-3.5 shrink-0" aria-hidden="true" />
                      <span>Revoke</span>

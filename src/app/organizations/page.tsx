@@ -5,6 +5,7 @@ import type {
    OrganizationSummary,
    OrganizationWorkspaceSnapshot,
 } from "@models/organization.model"
+import { hasPermission, PERMISSION_CODES } from "@models/permission.model"
 import { prismaPermissionService } from "@services/adapters/permission.adapter"
 import { prismaClient } from "@services/adapters/prisma.client"
 import { requireAuthenticatedSession } from "@services/guards/session.guard"
@@ -69,8 +70,22 @@ export default async function OrganizationsPage() {
       ? persistedActiveOrganizationId
       : (organizations[0]?.id ?? null)
 
-   const [activeMemberRecords, activeInvitationRecords, grantedPermissionSet] = await Promise.all([
-      effectiveActiveOrganizationId
+   const grantedPermissionSet = await prismaPermissionService.getUserPermissions(
+      sessionSnapshot.user.id,
+      effectiveActiveOrganizationId ?? undefined
+   )
+
+   const canReadOrganizationMembers =
+      effectiveActiveOrganizationId !== null &&
+      hasPermission(grantedPermissionSet, PERMISSION_CODES.ORGANIZATION_READ)
+
+   const canViewOrganizationInvitations =
+      effectiveActiveOrganizationId !== null &&
+      (hasPermission(grantedPermissionSet, PERMISSION_CODES.ORGANIZATION_MEMBERS_INVITE) ||
+         hasPermission(grantedPermissionSet, PERMISSION_CODES.ORGANIZATION_MEMBERS_MANAGE))
+
+   const [activeMemberRecords, activeInvitationRecords] = await Promise.all([
+      canReadOrganizationMembers
          ? prismaClient.member.findMany({
               where: {
                  organizationId: effectiveActiveOrganizationId,
@@ -83,7 +98,7 @@ export default async function OrganizationsPage() {
               },
            })
          : Promise.resolve([]),
-      effectiveActiveOrganizationId
+      canViewOrganizationInvitations
          ? prismaClient.invitation.findMany({
               where: {
                  organizationId: effectiveActiveOrganizationId,
@@ -96,10 +111,6 @@ export default async function OrganizationsPage() {
               },
            })
          : Promise.resolve([]),
-      prismaPermissionService.getUserPermissions(
-         sessionSnapshot.user.id,
-         effectiveActiveOrganizationId ?? undefined
-      ),
    ])
 
    const activeMembers: OrganizationMemberSummary[] = activeMemberRecords.map((memberRecord) => ({

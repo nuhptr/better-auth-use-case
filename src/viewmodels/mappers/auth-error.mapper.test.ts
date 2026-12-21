@@ -25,17 +25,20 @@ describe("mapAuthErrorMessage", () => {
       expect(lastAccountError.message).toContain("cannot unlink your only sign-in method")
    })
 
-   it("falls back safely for unknown non-string error values and preserves custom error messages", () => {
+   it("falls back safely for unknown error values and never leaks arbitrary internal error messages", () => {
       const unknownNullError = mapAuthErrorMessage(null)
       const unknownEmptyObjectError = mapAuthErrorMessage({})
-      const customMessageError = mapAuthErrorMessage(new Error("Upstream provider timeout"))
+      const internalPrismaError = mapAuthErrorMessage(
+         new Error("PrismaClientKnownRequestError: Unique constraint failed on table user")
+      )
 
       expect(unknownNullError.requiresVerification).toBe(false)
       expect(unknownNullError.message).toContain("Something went wrong")
       expect(unknownEmptyObjectError).toEqual(unknownNullError)
 
-      expect(customMessageError.requiresVerification).toBe(false)
-      expect(customMessageError.message).toBe("Upstream provider timeout")
+      expect(internalPrismaError.requiresVerification).toBe(false)
+      expect(internalPrismaError.message).toContain("Something went wrong")
+      expect(internalPrismaError.message).not.toContain("Prisma")
    })
 })
 

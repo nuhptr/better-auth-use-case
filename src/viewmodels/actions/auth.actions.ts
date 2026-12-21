@@ -143,7 +143,9 @@ export async function signInWithEmailAction(
          headers: requestHeaders,
       })
 
-      redirectTarget = hasTwoFactorRedirect(signInResponse) ? TWO_FACTOR_PATH : sanitizedDestination
+      redirectTarget = hasTwoFactorRedirect(signInResponse)
+         ? `${TWO_FACTOR_PATH}?callbackUrl=${encodeURIComponent(sanitizedDestination)}`
+         : sanitizedDestination
    } catch (caughtError) {
       const mappedError = mapAuthErrorMessage(caughtError)
 

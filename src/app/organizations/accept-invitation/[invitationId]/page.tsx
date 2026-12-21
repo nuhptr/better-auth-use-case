@@ -28,7 +28,7 @@ export interface AcceptInvitationPageProperties {
  * `AcceptInvitationSection`.
  */
 export default async function AcceptInvitationPage({ params }: AcceptInvitationPageProperties) {
-   await requireAuthenticatedSession()
+   const sessionSnapshot = await requireAuthenticatedSession()
 
    const resolvedParameters = await params
    const invitationRecord = await prismaClient.invitation.findUnique({
@@ -40,17 +40,22 @@ export default async function AcceptInvitationPage({ params }: AcceptInvitationP
       },
    })
 
-   const invitationSummary: OrganizationInvitationSummary | null = invitationRecord
-      ? {
-           id: invitationRecord.id,
-           organizationId: invitationRecord.organizationId,
-           organizationName: invitationRecord.organization.name,
-           email: invitationRecord.email,
-           role: invitationRecord.role ?? "member",
-           status: invitationRecord.status,
-           expiresAt: invitationRecord.expiresAt.toISOString(),
-        }
-      : null
+   const isMatchingInvitedEmail =
+      invitationRecord !== null &&
+      invitationRecord.email.toLowerCase() === sessionSnapshot.user.email.toLowerCase()
+
+   const invitationSummary: OrganizationInvitationSummary | null =
+      invitationRecord && isMatchingInvitedEmail
+         ? {
+              id: invitationRecord.id,
+              organizationId: invitationRecord.organizationId,
+              organizationName: invitationRecord.organization.name,
+              email: invitationRecord.email,
+              role: invitationRecord.role ?? "member",
+              status: invitationRecord.status,
+              expiresAt: invitationRecord.expiresAt.toISOString(),
+           }
+         : null
 
    return (
       <AppShellLayout>

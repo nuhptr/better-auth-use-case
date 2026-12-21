@@ -48,6 +48,11 @@ const AUTH_ERROR_CODE_MAP: Readonly<Record<string, MappedAuthError>> = {
       message: "Password exceeds the maximum allowed length.",
       requiresVerification: false,
    },
+   PASSWORD_COMPROMISED: {
+      message:
+         "This password has appeared in a known data breach. Please choose a stronger, unique password.",
+      requiresVerification: false,
+   },
    TOO_MANY_REQUESTS: {
       message: "Too many attempts. Please wait a moment before trying again.",
       requiresVerification: false,
@@ -104,7 +109,8 @@ function extractErrorCode(rawError: unknown): string | null {
 
 /**
  * Extracts a raw error message string from structured errors or native Error
- * instances without exposing stack traces.
+ * instances strictly for internal allowlist classification. Raw messages are
+ * never returned directly to clients.
  */
 function extractErrorMessage(rawError: unknown): string | null {
    if (typeof rawError === "string" && rawError.trim().length > 0) {
@@ -133,8 +139,9 @@ function extractErrorMessage(rawError: unknown): string | null {
 
 /**
  * Pure presentation mapper translating Better Auth API errors and unknown
- * thrown values into clear, accessible user-facing error messages and
- * verification flags.
+ * thrown values into allowlisted, user-safe error messages and verification
+ * flags. Unrecognized runtime or ORM errors always fall back to a generic safe
+ * message so internal infrastructure details are never leaked to clients.
  */
 export function mapAuthErrorMessage(rawError: unknown): MappedAuthError {
    const errorCode = extractErrorCode(rawError)
@@ -180,8 +187,16 @@ export function mapAuthErrorMessage(rawError: unknown): MappedAuthError {
       return AUTH_ERROR_CODE_MAP.INVALID_TOKEN
    }
 
+   if (normalizedMessage.includes("compromised") || normalizedMessage.includes("data breach")) {
+      return AUTH_ERROR_CODE_MAP.PASSWORD_COMPROMISED
+   }
+
+   if (normalizedMessage.includes("too many requests")) {
+      return AUTH_ERROR_CODE_MAP.TOO_MANY_REQUESTS
+   }
+
    return {
-      message: extractedMessage,
+      message: DEFAULT_AUTH_ERROR_MESSAGE,
       requiresVerification: false,
    }
 }

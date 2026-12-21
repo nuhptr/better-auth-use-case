@@ -6,7 +6,9 @@ import { extractFieldErrors, type AuthActionState } from "@models/auth-forms.mod
 import { PERMISSION_CODES } from "@models/permission.model"
 import { revokeSessionSchema } from "@models/session-management.model"
 import { betterAuthInstance } from "@services/adapters/better-auth"
+import { prismaClient } from "@services/adapters/prisma.client"
 import { evaluatePermission } from "@services/guards/permission.guard"
+import { requireStrictAuthenticatedSession } from "@services/guards/session.guard"
 import { mapAuthErrorMessage } from "@viewmodels/mappers/auth-error.mapper"
 
 /**
@@ -20,8 +22,10 @@ function readFormField(formData: FormData, fieldName: string): string {
 
 /**
  * Server Action ViewModel for revoking a single active device session by its
- * opaque Better Auth token. Enforces `sessions:manage` via PBAC before
- * delegating revocation to Better Auth and revalidating `/settings/sessions`.
+ * non-secret session identifier. Enforces a strict non-cached session,
+ * `sessions:manage` via PBAC, verifies the target is not the caller's active
+ * session, resolves the opaque Better Auth token server-side from Prisma, and
+ * delegates revocation to Better Auth before revalidating `/settings/sessions`.
  */
 export async function revokeSingleSessionAction(
    previousState: AuthActionState,
@@ -29,6 +33,7 @@ export async function revokeSingleSessionAction(
 ): Promise<AuthActionState> {
    void previousState
 
+   await requireStrictAuthenticatedSession()
    const guardResult = await evaluatePermission(PERMISSION_CODES.SESSIONS_MANAGE)
 
    if (!guardResult.authorized) {
@@ -39,7 +44,7 @@ export async function revokeSingleSessionAction(
    }
 
    const parsedInput = revokeSessionSchema.safeParse({
-      sessionToken: readFormField(formData, "sessionToken").trim(),
+      sessionId: readFormField(formData, "sessionId").trim(),
    })
 
    if (!parsedInput.success) {
@@ -50,12 +55,36 @@ export async function revokeSingleSessionAction(
       }
    }
 
+   if (parsedInput.data.sessionId === guardResult.sessionSnapshot.session.sessionId) {
+      return {
+         status: "error",
+         message: "Use Sign out to end your current session instead of revoking it here.",
+      }
+   }
+
    const requestHeaders = await headers()
 
    try {
+      const targetSessionRecord = await prismaClient.session.findFirst({
+         where: {
+            id: parsedInput.data.sessionId,
+            userId: guardResult.sessionSnapshot.user.id,
+         },
+         select: {
+            token: true,
+         },
+      })
+
+      if (!targetSessionRecord) {
+         return {
+            status: "error",
+            message: "That device session could not be found or has already expired.",
+         }
+      }
+
       await betterAuthInstance.api.revokeSession({
          body: {
-            token: parsedInput.data.sessionToken,
+            token: targetSessionRecord.token,
          },
          headers: requestHeaders,
       })
@@ -78,8 +107,9 @@ export async function revokeSingleSessionAction(
 
 /**
  * Server Action ViewModel for signing out all other active device sessions
- * while keeping the caller's current session intact. Enforces
- * `sessions:manage` via PBAC and revalidates `/settings/sessions`.
+ * while keeping the caller's current session intact. Enforces a strict
+ * non-cached session and `sessions:manage` via PBAC before revalidating
+ * `/settings/sessions`.
  */
 export async function revokeOtherSessionsAction(
    previousState: AuthActionState,
@@ -88,6 +118,7 @@ export async function revokeOtherSessionsAction(
    void previousState
    void formData
 
+   await requireStrictAuthenticatedSession()
    const guardResult = await evaluatePermission(PERMISSION_CODES.SESSIONS_MANAGE)
 
    if (!guardResult.authorized) {
