@@ -56,8 +56,9 @@ export function AcceptInvitationSection({ invitation }: AcceptInvitationSectionP
    )
 
    const isInvitationPending = invitation !== null && invitation.status.toLowerCase() === "pending"
+   const isInvitationExpired = invitation !== null && Date.parse(invitation.expiresAt) <= Date.now()
 
-   if (!invitation || !isInvitationPending) {
+   if (!invitation || !isInvitationPending || isInvitationExpired) {
       return (
          <Card>
             <CardHeader>
@@ -72,10 +73,15 @@ export function AcceptInvitationSection({ invitation }: AcceptInvitationSectionP
             </CardHeader>
 
             <CardContent className="space-y-5">
-               <Alert tone="error" title="Invitation unavailable">
+               <Alert
+                  tone="error"
+                  title={isInvitationExpired ? "Invitation expired" : "Invitation unavailable"}
+               >
                   {!invitation
                      ? "We could not locate an organization invitation matching this link."
-                     : `This invitation for ${invitation.organizationName} is currently marked as "${invitation.status}" and can no longer be accepted.`}
+                     : isInvitationExpired
+                       ? `This invitation for ${invitation.organizationName} expired on ${formatExpirationTimestamp(invitation.expiresAt)} and can no longer be accepted.`
+                       : `This invitation for ${invitation.organizationName} is currently marked as "${invitation.status}" and can no longer be accepted.`}
                </Alert>
 
                <div className="flex justify-end">

@@ -23,9 +23,9 @@ export interface ButtonProperties extends ButtonHTMLAttributes<HTMLButtonElement
 
 const BUTTON_VARIANT_STYLES: Record<ButtonVariant, string> = {
    primary:
-      "border border-accent bg-accent text-accent-foreground hover:opacity-90 active:opacity-85",
+      "border border-accent bg-accent text-accent-foreground shadow-xs hover:border-accent-hover hover:bg-accent-hover active:opacity-90",
    secondary:
-      "border border-hairline-strong bg-surface-elevated text-ink-primary hover:bg-surface active:bg-hairline/40",
+      "border border-hairline-strong bg-surface-elevated text-ink-primary shadow-2xs hover:bg-surface active:bg-hairline/40",
    ghost: "border border-transparent bg-transparent text-ink-secondary hover:bg-surface hover:text-ink-primary",
    destructive:
       "border border-danger-border bg-danger-surface text-danger-ink hover:bg-danger-border/40",

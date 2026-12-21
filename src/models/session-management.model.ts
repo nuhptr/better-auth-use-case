@@ -3,10 +3,11 @@ import { z } from "zod"
 /**
  * Presentation model representing a single active authentication session
  * enriched with parsed device, browser, and operating system metadata.
+ * Intentionally omits the opaque session bearer token so secrets are never
+ * serialized to Client Components or DOM inputs.
  */
 export interface DeviceSessionItem {
    readonly sessionId: string
-   readonly token: string
    readonly isCurrentSession: boolean
    readonly deviceLabel: string
    readonly browserLabel: string
@@ -18,10 +19,10 @@ export interface DeviceSessionItem {
 
 /**
  * Zod v4 validation schema for revoking an individual active device session
- * by its opaque Better Auth session token.
+ * by its non-secret session record identifier.
  */
 export const revokeSessionSchema = z.object({
-   sessionToken: z.string().min(1, "Session token is required"),
+   sessionId: z.string().min(1, "Session identifier is required"),
 })
 
 /**

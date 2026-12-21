@@ -1,10 +1,8 @@
 import Link from "next/link"
-import { ArrowUpRight, Building2, KeyRound, LogOut, ShieldCheck, UserCog } from "lucide-react"
+import { ArrowUpRight, Building2, KeyRound, ShieldCheck, UserCog } from "lucide-react"
 import type { AuthSessionSnapshot } from "@models/auth.model"
-import { signOutAction } from "@viewmodels/actions/auth.actions"
 import {
    Badge,
-   Button,
    Card,
    CardContent,
    CardDescription,
@@ -90,31 +88,25 @@ export function DashboardOverviewSection({
       month: "short",
       day: "numeric",
       year: "numeric",
+      timeZone: "UTC",
    })
 
    return (
       <div className="space-y-8">
          <section aria-labelledby="dashboard-heading" className="space-y-2">
-            <p className="text-xs font-medium tracking-wider text-ink-muted uppercase">Workspace</p>
-            <div className="flex flex-wrap items-center justify-between gap-4">
-               <div className="space-y-1">
-                  <h1
-                     id="dashboard-heading"
-                     className="text-2xl font-semibold tracking-tight text-ink-primary"
-                  >
-                     Welcome back, {displayName}
-                  </h1>
-                  <p className="text-sm text-ink-secondary">
-                     Your Better Auth session is active and verified against the application guard.
-                  </p>
-               </div>
-
-               <form action={signOutAction}>
-                  <Button type="submit" variant="secondary" size="sm">
-                     <LogOut className="size-3.5 shrink-0" aria-hidden="true" />
-                     <span>Sign out</span>
-                  </Button>
-               </form>
+            <p className="font-mono text-[11px] font-medium tracking-widest text-ink-muted uppercase">
+               Workspace
+            </p>
+            <div className="space-y-1">
+               <h1
+                  id="dashboard-heading"
+                  className="text-2xl font-semibold tracking-tight text-ink-primary"
+               >
+                  Welcome back, {displayName}
+               </h1>
+               <p className="text-sm text-ink-secondary">
+                  Your Better Auth session is active and verified against the application guard.
+               </p>
             </div>
          </section>
 
@@ -151,7 +143,7 @@ export function DashboardOverviewSection({
 
                <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                     <h3 className="text-xs font-medium tracking-wide text-ink-muted uppercase">
+                     <h3 className="font-mono text-[11px] font-medium tracking-widest text-ink-muted uppercase">
                         Granted permissions
                      </h3>
                      <span className="text-xs text-ink-muted">
@@ -195,7 +187,7 @@ export function DashboardOverviewSection({
          <section aria-labelledby="quick-links-heading" className="space-y-3">
             <h2
                id="quick-links-heading"
-               className="text-xs font-medium tracking-wide text-ink-muted uppercase"
+               className="font-mono text-[11px] font-medium tracking-widest text-ink-muted uppercase"
             >
                Quick navigation
             </h2>

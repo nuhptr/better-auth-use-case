@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react"
 import { useRouter } from "next/navigation"
+import { sanitizeCallbackUrl } from "@models/routes.model"
 import { betterAuthClient } from "@services/adapters/better-auth.client"
 import {
    Alert,
@@ -19,11 +20,18 @@ import {
 export type TwoFactorVerificationMode = "totp" | "backup"
 
 /**
+ * Props accepted by the TwoFactorChallengeSection interactive view.
+ */
+export interface TwoFactorChallengeSectionProperties {
+   readonly callbackUrl?: string
+}
+
+/**
  * Interactive two-factor authentication challenge allowing users to verify
  * their session using either a 6-digit authenticator TOTP code or a single-use
- * backup recovery code before redirecting to the dashboard.
+ * backup recovery code before redirecting to the sanitized callback URL.
  */
-export function TwoFactorChallengeSection() {
+export function TwoFactorChallengeSection({ callbackUrl }: TwoFactorChallengeSectionProperties) {
    const router = useRouter()
    const [verificationMode, setVerificationMode] = useState<TwoFactorVerificationMode>("totp")
    const [verificationCode, setVerificationCode] = useState("")
@@ -91,7 +99,7 @@ export function TwoFactorChallengeSection() {
             return
          }
 
-         router.push("/dashboard")
+         router.push(sanitizeCallbackUrl(callbackUrl))
          router.refresh()
       } catch (caughtError: unknown) {
          const fallbackMessage =

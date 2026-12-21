@@ -1,21 +1,30 @@
 @import "tailwindcss";
 
 /**
- * Threads-inspired minimalist design tokens with crisp thin hairline strokes,
- * high-contrast neutral inks, subtle semantic status tones, and generous whitespace.
+ * Clean SaaS minimalist design tokens inspired by modern split-sidebar workspaces:
+ * pure white main canvas, cool-gray sidebar, razor-thin hairline borders, and
+ * crisp cobalt blue primary actions and active states.
  */
+@theme inline {
+   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
 @theme {
    --color-canvas: #ffffff;
-   --color-surface: #fafafa;
+   --color-sidebar: #f6f7f9;
+   --color-surface: #f8f9fb;
    --color-surface-elevated: #ffffff;
-   --color-hairline: #e5e5e5;
-   --color-hairline-strong: #d4d4d4;
-   --color-ink-primary: #0a0a0a;
-   --color-ink-secondary: #525252;
-   --color-ink-muted: #737373;
-   --color-accent: #0a0a0a;
+   --color-hairline: #e8eaed;
+   --color-hairline-strong: #d5d9e0;
+   --color-ink-primary: #111827;
+   --color-ink-secondary: #4b5563;
+   --color-ink-muted: #6b7280;
+   --color-accent: #1a73e8;
+   --color-accent-hover: #1557b0;
+   --color-accent-surface: #eff6ff;
    --color-accent-foreground: #ffffff;
-   --color-focus-ring: #171717;
+   --color-focus-ring: #1a73e8;
 
    --color-success-surface: #f0fdf4;
    --color-success-border: #bbf7d0;
@@ -29,9 +38,9 @@
    --color-danger-border: #fecaca;
    --color-danger-ink: #991b1b;
 
-   --color-info-surface: #f0f9ff;
-   --color-info-border: #bae6fd;
-   --color-info-ink: #075985;
+   --color-info-surface: #f8fafc;
+   --color-info-border: #e2e8f0;
+   --color-info-ink: #1e3a8a;
 }
 
 @layer base {

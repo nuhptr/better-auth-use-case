@@ -11,6 +11,7 @@ import {
 } from "@models/settings.model"
 import { betterAuthInstance } from "@services/adapters/better-auth"
 import { evaluatePermission } from "@services/guards/permission.guard"
+import { requireStrictAuthenticatedSession } from "@services/guards/session.guard"
 import { mapAuthErrorMessage } from "@viewmodels/mappers/auth-error.mapper"
 
 /**
@@ -140,6 +141,7 @@ export async function changePasswordAction(
 ): Promise<AuthActionState> {
    void previousState
 
+   await requireStrictAuthenticatedSession()
    const guardResult = await evaluatePermission(PERMISSION_CODES.SECURITY_MANAGE)
 
    if (!guardResult.authorized) {
@@ -205,6 +207,7 @@ export async function unlinkAccountAction(
 ): Promise<AuthActionState> {
    void previousState
 
+   await requireStrictAuthenticatedSession()
    const guardResult = await evaluatePermission(PERMISSION_CODES.SECURITY_MANAGE)
 
    if (!guardResult.authorized) {
@@ -249,6 +252,16 @@ export async function unlinkAccountAction(
          return {
             status: "error",
             message: "That connected provider account could not be found.",
+         }
+      }
+
+      if (
+         parsedInput.data.providerId === "credential" ||
+         matchingAccount.providerId === "credential"
+      ) {
+         return {
+            status: "error",
+            message: "Email and password credentials cannot be unlinked from your account.",
          }
       }
 

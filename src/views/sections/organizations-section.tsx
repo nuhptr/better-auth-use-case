@@ -213,7 +213,7 @@ export function OrganizationsSection({
                {activeOrganization ? (
                   <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-hairline-strong bg-surface px-4 py-3">
                      <div className="space-y-0.5">
-                        <p className="text-xs font-medium tracking-wide text-ink-muted uppercase">
+                        <p className="font-mono text-[11px] font-medium tracking-widest text-ink-muted uppercase">
                            Active workspace
                         </p>
                         <p className="text-sm font-semibold text-ink-primary">
@@ -418,9 +418,14 @@ export function OrganizationsSection({
                            />
                            <CardTitle>Invitations</CardTitle>
                         </div>
-                        <Badge variant="outline">
-                           {workspaceSnapshot.activeInvitations.length} total
-                        </Badge>
+                        <PermissionGate
+                           grantedPermissions={grantedPermissions}
+                           requiredPermission={PERMISSION_CODES.ORGANIZATION_MEMBERS_INVITE}
+                        >
+                           <Badge variant="outline">
+                              {workspaceSnapshot.activeInvitations.length} total
+                           </Badge>
+                        </PermissionGate>
                      </div>
                      <CardDescription>
                         Invite teammates to join {activeOrganization.name} or share pending
@@ -516,89 +521,91 @@ export function OrganizationsSection({
                               </Button>
                            </div>
                         </form>
-                     </PermissionGate>
 
-                     <div className="border-t border-hairline pt-5">
-                        {workspaceSnapshot.activeInvitations.length === 0 ? (
-                           <p className="text-sm text-ink-secondary">
-                              No invitations have been sent for this workspace yet.
-                           </p>
-                        ) : (
-                           <ul className="space-y-3" aria-label="Workspace invitations">
-                              {workspaceSnapshot.activeInvitations.map((invitationItem) => {
-                                 const acceptHref = `/organizations/accept-invitation/${invitationItem.id}`
-                                 const isPendingInvitation =
-                                    invitationItem.status.toLowerCase() === "pending"
-                                 const isCopied = copiedInvitationId === invitationItem.id
+                        <div className="border-t border-hairline pt-5">
+                           {workspaceSnapshot.activeInvitations.length === 0 ? (
+                              <p className="text-sm text-ink-secondary">
+                                 No invitations have been sent for this workspace yet.
+                              </p>
+                           ) : (
+                              <ul className="space-y-3" aria-label="Workspace invitations">
+                                 {workspaceSnapshot.activeInvitations.map((invitationItem) => {
+                                    const acceptHref = `/organizations/accept-invitation/${invitationItem.id}`
+                                    const isPendingInvitation =
+                                       invitationItem.status.toLowerCase() === "pending"
+                                    const isCopied = copiedInvitationId === invitationItem.id
 
-                                 return (
-                                    <li
-                                       key={invitationItem.id}
-                                       className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-hairline bg-surface p-4"
-                                    >
-                                       <div className="min-w-0 space-y-1">
-                                          <div className="flex flex-wrap items-center gap-2">
-                                             <p className="text-sm font-medium text-ink-primary">
-                                                {invitationItem.email}
+                                    return (
+                                       <li
+                                          key={invitationItem.id}
+                                          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-hairline bg-surface p-4"
+                                       >
+                                          <div className="min-w-0 space-y-1">
+                                             <div className="flex flex-wrap items-center gap-2">
+                                                <p className="text-sm font-medium text-ink-primary">
+                                                   {invitationItem.email}
+                                                </p>
+                                                <Badge variant="outline">
+                                                   {invitationItem.role}
+                                                </Badge>
+                                                <Badge
+                                                   variant={
+                                                      isPendingInvitation ? "warning" : "default"
+                                                   }
+                                                >
+                                                   {invitationItem.status}
+                                                </Badge>
+                                             </div>
+                                             <p className="text-xs text-ink-muted">
+                                                Expires{" "}
+                                                {formatOrganizationDate(invitationItem.expiresAt)}
                                              </p>
-                                             <Badge variant="outline">{invitationItem.role}</Badge>
-                                             <Badge
-                                                variant={
-                                                   isPendingInvitation ? "warning" : "default"
-                                                }
-                                             >
-                                                {invitationItem.status}
-                                             </Badge>
                                           </div>
-                                          <p className="text-xs text-ink-muted">
-                                             Expires{" "}
-                                             {formatOrganizationDate(invitationItem.expiresAt)}
-                                          </p>
-                                       </div>
 
-                                       {isPendingInvitation ? (
-                                          <div className="flex flex-wrap items-center gap-2">
-                                             <Button
-                                                type="button"
-                                                variant="secondary"
-                                                size="sm"
-                                                onClick={() =>
-                                                   handleCopyInvitationLink(invitationItem.id)
-                                                }
-                                             >
-                                                {isCopied ? (
-                                                   <>
-                                                      <Check
-                                                         className="size-3.5 shrink-0"
-                                                         aria-hidden="true"
-                                                      />
-                                                      <span>Copied</span>
-                                                   </>
-                                                ) : (
-                                                   <>
-                                                      <Copy
-                                                         className="size-3.5 shrink-0"
-                                                         aria-hidden="true"
-                                                      />
-                                                      <span>Copy link</span>
-                                                   </>
-                                                )}
-                                             </Button>
+                                          {isPendingInvitation ? (
+                                             <div className="flex flex-wrap items-center gap-2">
+                                                <Button
+                                                   type="button"
+                                                   variant="secondary"
+                                                   size="sm"
+                                                   onClick={() =>
+                                                      handleCopyInvitationLink(invitationItem.id)
+                                                   }
+                                                >
+                                                   {isCopied ? (
+                                                      <>
+                                                         <Check
+                                                            className="size-3.5 shrink-0"
+                                                            aria-hidden="true"
+                                                         />
+                                                         <span>Copied</span>
+                                                      </>
+                                                   ) : (
+                                                      <>
+                                                         <Copy
+                                                            className="size-3.5 shrink-0"
+                                                            aria-hidden="true"
+                                                         />
+                                                         <span>Copy link</span>
+                                                      </>
+                                                   )}
+                                                </Button>
 
-                                             <Link
-                                                href={acceptHref}
-                                                className="inline-flex h-8 items-center justify-center rounded-lg border border-hairline-strong bg-canvas px-3 text-xs font-medium text-ink-primary transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-                                             >
-                                                Open link
-                                             </Link>
-                                          </div>
-                                       ) : null}
-                                    </li>
-                                 )
-                              })}
-                           </ul>
-                        )}
-                     </div>
+                                                <Link
+                                                   href={acceptHref}
+                                                   className="inline-flex h-8 items-center justify-center rounded-lg border border-hairline-strong bg-canvas px-3 text-xs font-medium text-ink-primary transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                                                >
+                                                   Open link
+                                                </Link>
+                                             </div>
+                                          ) : null}
+                                       </li>
+                                    )
+                                 })}
+                              </ul>
+                           )}
+                        </div>
+                     </PermissionGate>
                   </CardContent>
                </Card>
             </>

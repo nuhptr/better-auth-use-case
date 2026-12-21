@@ -12,7 +12,6 @@ import {
 function buildRawSessionFixture(overrides: Partial<RawSessionMetadata> = {}): RawSessionMetadata {
    return {
       id: "session-primary",
-      token: "opaque-session-token-123",
       userAgent:
          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
       ipAddress: "203.0.113.42",
@@ -99,6 +98,7 @@ describe("mapSessionToDeviceItem", () => {
       const otherDeviceItem = mapSessionToDeviceItem(otherSessionRecord, "session-current")
 
       expect(currentDeviceItem.isCurrentSession).toBe(true)
+      expect("token" in currentDeviceItem).toBe(false)
       expect(currentDeviceItem.deviceLabel).toBe("Desktop")
       expect(currentDeviceItem.browserLabel).toBe("Chrome")
       expect(currentDeviceItem.operatingSystemLabel).toBe("macOS")

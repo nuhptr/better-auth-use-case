@@ -1,6 +1,17 @@
 import type { Metadata } from "next"
+import { Geist, Geist_Mono } from "next/font/google"
 import type { ReactNode } from "react"
 import "@styles/globals.css"
+
+const geistSans = Geist({
+   variable: "--font-geist-sans",
+   subsets: ["latin"],
+})
+
+const geistMono = Geist_Mono({
+   variable: "--font-geist-mono",
+   subsets: ["latin"],
+})
 
 /**
  * Root metadata for the Better Auth Use Case application.
@@ -19,12 +30,22 @@ export interface RootLayoutProps {
 }
 
 /**
- * Thin Next.js 16 root document layout loading Tailwind CSS v4 design tokens.
+ * Thin Next.js 16 root document layout loading Geist, Geist Mono, and
+ * Tailwind CSS v4 design tokens.
  */
 export default function RootLayout({ children }: RootLayoutProps) {
    return (
-      <html lang="en">
-         <body className="bg-canvas text-ink-primary antialiased">{children}</body>
+      <html
+         lang="en"
+         className={`${geistSans.variable} ${geistMono.variable}`}
+         suppressHydrationWarning
+      >
+         <body
+            className="bg-canvas font-sans text-ink-primary antialiased"
+            suppressHydrationWarning
+         >
+            {children}
+         </body>
       </html>
    )
 }
