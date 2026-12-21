@@ -4,8 +4,8 @@ import Link from "next/link"
 import { useActionState, useState } from "react"
 import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms.model"
 import { signInWithEmailAction } from "@viewmodels/actions/auth.actions"
-import { PasswordlessAuthPanel } from "@views/components/passwordless-auth-panel"
-import { SocialAuthButtons } from "@views/components/social-auth-buttons"
+import { PasswordlessAuthPanel } from "@views/components/auth/passwordless-auth-panel"
+import { SocialAuthButtons } from "@views/components/auth/social-auth-buttons"
 import {
    Alert,
    Button,

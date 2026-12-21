@@ -1,5 +1,5 @@
 import type { FoundationOverviewModel } from "@models/auth.model"
-import { FoundationStatusCard } from "@views/components/foundation-status-card"
+import { FoundationStatusCard } from "@views/components/shared/foundation-status-card"
 
 /**
  * Props accepted by the FoundationOverviewSection composed view.

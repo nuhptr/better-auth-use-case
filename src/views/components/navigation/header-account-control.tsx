@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { Suspense, useEffect, useRef, useState } from "react"
 import { Building2, ChevronDown, Laptop, LayoutGrid, LogOut, UserRound } from "lucide-react"
 import { betterAuthClient } from "@services/adapters/better-auth.client"
-import { AuthModal, type AuthModalMode } from "@views/components/auth-modal"
+import { AuthModal, type AuthModalMode } from "@views/components/auth/auth-modal"
 
 /**
  * Extracts up to two uppercase initials from a display name or email address

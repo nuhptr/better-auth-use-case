@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
-import { SidebarNavigation } from "@views/components/sidebar-navigation"
-import { WorkspaceTopHeader } from "@views/components/workspace-top-header"
+import { SidebarNavigation } from "@views/components/navigation/sidebar-navigation"
+import { WorkspaceTopHeader } from "@views/components/navigation/workspace-top-header"
 
 /**
  * Props accepted by the shared minimalist split-pane AppShellLayout.

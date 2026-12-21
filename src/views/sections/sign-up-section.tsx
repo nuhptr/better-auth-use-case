@@ -4,7 +4,7 @@ import Link from "next/link"
 import { useActionState } from "react"
 import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms.model"
 import { signUpWithEmailAction } from "@viewmodels/actions/auth.actions"
-import { SocialAuthButtons } from "@views/components/social-auth-buttons"
+import { SocialAuthButtons } from "@views/components/auth/social-auth-buttons"
 import { Alert, Button, FieldError, Input, Label, Separator } from "@views/components/ui"
 
 /**

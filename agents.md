@@ -34,8 +34,14 @@ Full authentication reference application in Next.js migrating from a legacy Aut
 
 - **Package manager**: Always use `bun` (`bun install`, `bun add`, `bun run`, `bunx`). Commit `bun.lock`.
 - **Naming**: Never use single-character or abbreviated variable/parameter names (write full descriptive names such as `requestContext`, `sessionError`, `verificationToken`).
+- **File Modularity (`<= 100` Lines Target, `< 120` Ceiling)**: Keep hand-written source files compact (`<= 100` lines target, `< 120` lines hard ceiling) by decomposing large sections, actions, or services into cohesive single-responsibility modules.
 - **Documentation**: Document functions, methods, classes, interfaces, and handlers with `/** ... */` JSDoc use-case comments.
 - **SOLID by default**: Enforce SRP, OCP, LSP, ISP, and DIP across all modules; inject dependencies via interfaces rather than coupling ViewModels/services to concrete adapters.
+- **Security Hardening & Anti-AI Defenses**:
+  - Enforce dual-layer rate limiting (`src/proxy.ts` `SlidingWindowRateLimiter` + Better Auth `rateLimit.customRules`), AI crawler blocking (`isBlockedAutomatedCrawler` + `src/app/robots.ts`), `haveIBeenPwned()`, explicit `trustedOrigins`, and OWASP HTTP security headers in `next.config.ts`.
+  - Enforce server-side PBAC (`evaluatePermission`), resource ownership (IDOR prevention), and `requireStrictAuthenticatedSession()` (`disableCookieCache: true`) before querying/mutating sensitive data.
+  - Never serialize plaintext session tokens or raw DB/runtime errors to client components; always escape email HTML (`escapeHtml`, `sanitizeEmailLinkUrl`) and sanitize redirect URLs (`sanitizeCallbackUrl`).
+  - Run `bun run security:audit` (`bun audit`) to monitor supply-chain advisories.
 - **Formatting**: Format with Prettier using root `.prettierrc` and `.prettierignore`.
 - **Repo naming**: Keep `readme.md` and `agents.md` lowercase; avoid numeric folder prefixes and deep wrapper directories.
 - **Git**: Follow Conventional Commits v1.0.0 with `Co-authored-by: Gemini <gemini@google.com>` and short-lived branches from `main` (`feature/*`, `fix/*`, `docs/*`, `chore/*`).
