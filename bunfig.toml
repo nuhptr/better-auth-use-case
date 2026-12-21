@@ -1,0 +1,2 @@
+# Disable Bun's built-in dotenv autoloading so varlock remains the single source of truth.
+env = false

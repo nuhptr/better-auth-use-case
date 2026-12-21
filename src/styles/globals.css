@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+/**
+ * Threads-inspired minimalist design tokens with crisp thin hairline strokes,
+ * high-contrast neutral inks, subtle semantic status tones, and generous whitespace.
+ */
+@theme {
+   --color-canvas: #ffffff;
+   --color-surface: #fafafa;
+   --color-surface-elevated: #ffffff;
+   --color-hairline: #e5e5e5;
+   --color-hairline-strong: #d4d4d4;
+   --color-ink-primary: #0a0a0a;
+   --color-ink-secondary: #525252;
+   --color-ink-muted: #737373;
+   --color-accent: #0a0a0a;
+   --color-accent-foreground: #ffffff;
+   --color-focus-ring: #171717;
+
+   --color-success-surface: #f0fdf4;
+   --color-success-border: #bbf7d0;
+   --color-success-ink: #166534;
+
+   --color-warning-surface: #fffbeb;
+   --color-warning-border: #fde68a;
+   --color-warning-ink: #92400e;
+
+   --color-danger-surface: #fef2f2;
+   --color-danger-border: #fecaca;
+   --color-danger-ink: #991b1b;
+
+   --color-info-surface: #f0f9ff;
+   --color-info-border: #bae6fd;
+   --color-info-ink: #075985;
+}
+
+@layer base {
+   html {
+      background-color: var(--color-canvas);
+      color: var(--color-ink-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+   }
+
+   body {
+      min-height: 100vh;
+      background-color: var(--color-canvas);
+      color: var(--color-ink-primary);
+   }
+}
