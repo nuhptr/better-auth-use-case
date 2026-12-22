@@ -39,6 +39,7 @@ export class ConsoleEmailAdapter implements EmailService {
          from: this.senderAddress,
          to: parsedMessage.data.recipientEmail,
          subject: parsedMessage.data.subject,
+         textBody: parsedMessage.data.textBody,
       })
 
       return {

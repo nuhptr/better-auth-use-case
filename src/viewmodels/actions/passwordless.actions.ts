@@ -51,8 +51,13 @@ export async function sendMagicLinkAction(
          },
          headers: requestHeaders,
       })
-   } catch {
-      // Intentionally return a generic confirmation to avoid leaking account existence.
+   } catch (magicLinkError: unknown) {
+      const errorMessage =
+         magicLinkError instanceof Error ? magicLinkError.message : String(magicLinkError)
+
+      console.error("[sendMagicLinkAction] Failed to initiate magic sign-in link", {
+         errorMessage,
+      })
    }
 
    return {

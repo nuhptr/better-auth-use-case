@@ -44,8 +44,13 @@ export async function resendVerificationEmailAction(
          },
          headers: requestHeaders,
       })
-   } catch {
-      // Intentionally swallow account-existence errors so responses remain non-leaking.
+   } catch (verificationError: unknown) {
+      const errorMessage =
+         verificationError instanceof Error ? verificationError.message : String(verificationError)
+
+      console.error("[resendVerificationEmailAction] Failed to send verification email", {
+         errorMessage,
+      })
    }
 
    return {
@@ -89,8 +94,15 @@ export async function requestPasswordResetAction(
          },
          headers: requestHeaders,
       })
-   } catch {
-      // Intentionally return a generic success state to prevent email enumeration.
+   } catch (resetPasswordError: unknown) {
+      const errorMessage =
+         resetPasswordError instanceof Error
+            ? resetPasswordError.message
+            : String(resetPasswordError)
+
+      console.error("[requestPasswordResetAction] Failed to request password reset", {
+         errorMessage,
+      })
    }
 
    return {
