@@ -7,7 +7,7 @@ import { ENV } from "varlock/env"
 import type { AuthSessionSnapshot } from "@models/auth.model"
 import { escapeHtml, sanitizeEmailLinkUrl } from "@models/security.model"
 import type { AuthSessionReader, SessionReadOptions } from "@services/ports/auth.port"
-import { createEmailService } from "@services/adapters/email.factory"
+import { dispatchTransactionalEmail } from "@services/adapters/email.factory"
 import { prismaClient } from "@services/adapters/prisma.client"
 
 const FIVE_MINUTES_IN_SECONDS = 5 * 60
@@ -92,11 +92,10 @@ export const betterAuthInstance = betterAuth({
       maxPasswordLength: 128,
       requireEmailVerification: true,
       async sendResetPassword(resetPasswordPayload) {
-         const emailService = createEmailService()
          const safeResetUrl = sanitizeEmailLinkUrl(resetPasswordPayload.url)
          const escapedResetUrl = escapeHtml(safeResetUrl)
 
-         await emailService.sendEmail({
+         await dispatchTransactionalEmail({
             recipientEmail: resetPasswordPayload.user.email,
             subject: "Reset your Better Auth Use Case password",
             htmlBody: `<p>Use the link below to reset your password:</p><p><a href="${escapedResetUrl}">Reset password</a></p>`,
@@ -108,11 +107,10 @@ export const betterAuthInstance = betterAuth({
       sendOnSignUp: true,
       autoSignInAfterVerification: true,
       async sendVerificationEmail(verificationPayload) {
-         const emailService = createEmailService()
          const safeVerificationUrl = sanitizeEmailLinkUrl(verificationPayload.url)
          const escapedVerificationUrl = escapeHtml(safeVerificationUrl)
 
-         await emailService.sendEmail({
+         await dispatchTransactionalEmail({
             recipientEmail: verificationPayload.user.email,
             subject: "Verify your Better Auth Use Case email address",
             htmlBody: `<p>Confirm your email address by visiting the link below:</p><p><a href="${escapedVerificationUrl}">Verify email address</a></p>`,
@@ -124,12 +122,11 @@ export const betterAuthInstance = betterAuth({
       changeEmail: {
          enabled: true,
          async sendChangeEmailConfirmation(changeEmailPayload) {
-            const emailService = createEmailService()
             const safeConfirmationUrl = sanitizeEmailLinkUrl(changeEmailPayload.url)
             const escapedConfirmationUrl = escapeHtml(safeConfirmationUrl)
             const escapedNewEmail = escapeHtml(changeEmailPayload.newEmail)
 
-            await emailService.sendEmail({
+            await dispatchTransactionalEmail({
                recipientEmail: changeEmailPayload.user.email,
                subject: "Confirm your Better Auth Use Case email change",
                htmlBody: `<p>A request was made to change your email address to <strong>${escapedNewEmail}</strong>.</p><p><a href="${escapedConfirmationUrl}">Confirm email change</a></p>`,
@@ -162,11 +159,10 @@ export const betterAuthInstance = betterAuth({
       }),
       magicLink({
          async sendMagicLink(magicLinkPayload) {
-            const emailService = createEmailService()
             const safeMagicLinkUrl = sanitizeEmailLinkUrl(magicLinkPayload.url)
             const escapedMagicLinkUrl = escapeHtml(safeMagicLinkUrl)
 
-            await emailService.sendEmail({
+            await dispatchTransactionalEmail({
                recipientEmail: magicLinkPayload.email,
                subject: "Your Better Auth Use Case magic sign-in link",
                htmlBody: `<p>Sign in without a password using the link below:</p><p><a href="${escapedMagicLinkUrl}">Sign in with magic link</a></p>`,
@@ -179,14 +175,13 @@ export const betterAuthInstance = betterAuth({
       }),
       organization({
          async sendInvitationEmail(invitationPayload) {
-            const emailService = createEmailService()
             const rawInvitationUrl = `${ENV.BETTER_AUTH_URL}/organizations/accept-invitation/${encodeURIComponent(invitationPayload.id)}`
             const safeInvitationUrl = sanitizeEmailLinkUrl(rawInvitationUrl)
             const escapedInvitationUrl = escapeHtml(safeInvitationUrl)
             const escapedInviterName = escapeHtml(invitationPayload.inviter.user.name)
             const escapedOrganizationName = escapeHtml(invitationPayload.organization.name)
 
-            await emailService.sendEmail({
+            await dispatchTransactionalEmail({
                recipientEmail: invitationPayload.email,
                subject: `You are invited to join ${invitationPayload.organization.name}`,
                htmlBody: `<p>${escapedInviterName} invited you to join <strong>${escapedOrganizationName}</strong>.</p><p><a href="${escapedInvitationUrl}">Accept invitation</a></p>`,
