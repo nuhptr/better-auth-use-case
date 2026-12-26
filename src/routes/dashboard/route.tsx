@@ -1,21 +1,12 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router"
-import { getRootSessionLoader } from "@viewmodels/loaders/root-session"
+import { createFileRoute, Outlet } from "@tanstack/react-router"
 import { AppShellLayout } from "@views/layouts/app-shell-layout"
 
 /**
- * Protected dashboard layout route enforcing an active authenticated session
- * before rendering child dashboard routes inside `AppShellLayout`.
+ * Protected dashboard layout route wrapping nested dashboard views inside
+ * `AppShellLayout`. Session enforcement is performed directly by child server
+ * loaders so navigation avoids a blocking duplicate `beforeLoad` round-trip.
  */
 export const Route = createFileRoute("/dashboard")({
-   beforeLoad: async ({ location }) => {
-      const activeSession = await getRootSessionLoader()
-      if (!activeSession) {
-         throw redirect({
-            to: "/auth/sign-in",
-            search: { callbackUrl: location.pathname },
-         })
-      }
-   },
    component: DashboardLayoutComponent,
 })
 

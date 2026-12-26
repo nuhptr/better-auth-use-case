@@ -1,21 +1,12 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router"
-import { getRootSessionLoader } from "@viewmodels/loaders/root-session"
+import { createFileRoute, Outlet } from "@tanstack/react-router"
 import { AppShellLayout } from "@views/layouts/app-shell-layout"
 
 /**
- * Protected settings layout route enforcing an authenticated session before
- * rendering the shared workspace shell and Settings header around child routes.
+ * Protected settings layout route wrapping nested settings views inside
+ * `AppShellLayout`. Session enforcement is performed directly by child server
+ * loaders so switching settings tabs avoids a blocking `beforeLoad` round-trip.
  */
 export const Route = createFileRoute("/settings")({
-   beforeLoad: async ({ location }) => {
-      const activeSession = await getRootSessionLoader()
-      if (!activeSession) {
-         throw redirect({
-            to: "/auth/sign-in",
-            search: { callbackUrl: location.pathname },
-         })
-      }
-   },
    component: SettingsLayoutComponent,
 })
 
