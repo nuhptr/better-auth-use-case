@@ -16,5 +16,11 @@ export default defineConfig({
    resolve: {
       tsconfigPaths: true,
    },
-   plugins: [varlockVitePlugin(), tailwindcss(), tanstackStart(), nitro(), viteReact()],
+   plugins: [
+      varlockVitePlugin({ ssrInjectMode: "resolved-env" }),
+      tailwindcss(),
+      tanstackStart(),
+      nitro(),
+      viteReact(),
+   ],
 })

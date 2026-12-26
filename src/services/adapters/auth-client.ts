@@ -6,8 +6,10 @@ import { ENV } from "varlock/env"
 /**
  * Browser-side Better Auth client configured with Two-Factor, Magic Link,
  * Passkey, and Organization client plugins aligned with the server engine.
+ * Resolves the active browser origin at runtime so local, preview, and
+ * production deployments never mismatch CSP `connect-src 'self'`.
  */
 export const betterAuthClient = createAuthClient({
-   baseURL: ENV.APP_URL,
+   baseURL: typeof window !== "undefined" ? window.location.origin : ENV.APP_URL,
    plugins: [twoFactorClient(), magicLinkClient(), passkeyClient(), organizationClient()],
 })
