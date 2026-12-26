@@ -1,6 +1,6 @@
 import { ENV } from "varlock/env"
-import type { EmailDeliveryResult, EmailMessage } from "@models/auth.model"
-import type { EmailService } from "@services/ports/email.port"
+import type { EmailDeliveryResult, EmailMessage } from "@models/auth"
+import type { EmailService } from "@services/ports/email"
 import { ConsoleEmailAdapter } from "@services/adapters/console.email"
 import { ResendEmailAdapter } from "@services/adapters/resend.email"
 

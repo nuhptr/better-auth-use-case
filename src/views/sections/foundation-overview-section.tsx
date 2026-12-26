@@ -1,4 +1,4 @@
-import type { FoundationOverviewModel } from "@models/auth.model"
+import type { FoundationOverviewModel } from "@models/auth"
 import { FoundationStatusCard } from "@views/components/shared/foundation-status-card"
 
 /**

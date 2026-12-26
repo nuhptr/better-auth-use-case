@@ -1,6 +1,6 @@
 import { Resend } from "resend"
-import { emailMessageSchema, type EmailDeliveryResult, type EmailMessage } from "@models/auth.model"
-import type { EmailService } from "@services/ports/email.port"
+import { emailMessageSchema, type EmailDeliveryResult, type EmailMessage } from "@models/auth"
+import type { EmailService } from "@services/ports/email"
 
 /**
  * Production EmailService adapter backed by the Resend SDK.

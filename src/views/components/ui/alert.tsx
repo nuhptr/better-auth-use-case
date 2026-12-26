@@ -1,5 +1,7 @@
-import type { HTMLAttributes, ReactNode } from "react"
+import { cva } from "class-variance-authority"
 import { AlertCircle, AlertTriangle, CheckCircle2, Info } from "lucide-react"
+import type { HTMLAttributes, ReactNode } from "react"
+import { mergeClassNames } from "./class-names"
 
 /**
  * Supported semantic tones for the minimalist Alert banner.
@@ -15,16 +17,20 @@ export interface AlertProperties extends HTMLAttributes<HTMLDivElement> {
    readonly children?: ReactNode
 }
 
-const ALERT_TONE_STYLES: Record<AlertTone, string> = {
-   info: "border-hairline bg-surface text-ink-secondary",
-   success: "border-success-border bg-success-surface text-success-ink",
-   warning: "border-warning-border bg-warning-surface text-warning-ink",
-   error: "border-danger-border bg-danger-surface text-danger-ink",
-}
+const alertVariants = cva("flex items-start gap-3 rounded-xl border px-4 py-3 text-sm", {
+   variants: {
+      tone: {
+         info: "border-hairline bg-surface text-ink-secondary",
+         success: "border-success-border bg-success-surface text-success-ink",
+         warning: "border-warning-border bg-warning-surface text-warning-ink",
+         error: "border-danger-border bg-danger-surface text-danger-ink",
+      },
+   },
+   defaultVariants: {
+      tone: "info",
+   },
+})
 
-/**
- * Resolves the appropriate status icon for a given AlertTone.
- */
 function renderAlertIcon(tone: AlertTone) {
    switch (tone) {
       case "success":
@@ -40,27 +46,24 @@ function renderAlertIcon(tone: AlertTone) {
 }
 
 /**
- * Subtle semantic feedback banner using role="alert" for error and warning tones
- * and role="status" for info and success tones.
+ * Subtle semantic feedback banner built with CVA (devl.dev / coss UI
+ * foundation) using role="alert" for error/warning and role="status" otherwise.
  */
 export function Alert({
    tone = "info",
    title,
-   className = "",
+   className,
    children,
    ...containerAttributes
 }: AlertProperties) {
    const ariaRole = tone === "error" || tone === "warning" ? "alert" : "status"
-   const composedClassName = [
-      "flex items-start gap-3 rounded-xl border px-4 py-3 text-sm",
-      ALERT_TONE_STYLES[tone],
-      className,
-   ]
-      .filter(Boolean)
-      .join(" ")
 
    return (
-      <div role={ariaRole} className={composedClassName} {...containerAttributes}>
+      <div
+         role={ariaRole}
+         className={mergeClassNames(alertVariants({ tone }), className)}
+         {...containerAttributes}
+      >
          {renderAlertIcon(tone)}
          <div className="min-w-0 flex-1 space-y-1">
             {title ? (

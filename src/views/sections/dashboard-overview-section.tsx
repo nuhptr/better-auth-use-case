@@ -1,6 +1,6 @@
-import Link from "next/link"
+import { Link } from "@tanstack/react-router"
 import { ArrowUpRight, Building2, KeyRound, ShieldCheck, UserCog } from "lucide-react"
-import type { AuthSessionSnapshot } from "@models/auth.model"
+import type { AuthSessionSnapshot } from "@models/auth"
 import {
    Badge,
    Card,
@@ -84,7 +84,7 @@ export function DashboardOverviewSection({
 }: DashboardOverviewSectionProperties) {
    const { user, session } = sessionSnapshot
    const displayName = user.name?.trim() || "Authenticated member"
-   const formattedExpiry = session.expiresAt.toLocaleDateString("en-US", {
+   const formattedExpiry = new Date(session.expiresAt).toLocaleDateString("en-US", {
       month: "short",
       day: "numeric",
       year: "numeric",
@@ -175,7 +175,8 @@ export function DashboardOverviewSection({
                      Verify your email address to unlock full account recovery.
                   </p>
                   <Link
-                     href={`/auth/verify-email?email=${encodeURIComponent(user.email)}`}
+                     to="/auth/verify-email"
+                     search={{ email: user.email }}
                      className="rounded-md text-xs font-medium text-ink-primary underline underline-offset-4 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                   >
                      Verify email
@@ -196,7 +197,7 @@ export function DashboardOverviewSection({
                {DASHBOARD_QUICK_LINKS.map((quickLinkItem) => (
                   <Link
                      key={quickLinkItem.href}
-                     href={quickLinkItem.href}
+                     to={quickLinkItem.href}
                      className="group flex items-start justify-between gap-3 rounded-2xl border border-hairline bg-surface-elevated p-4 transition-colors hover:border-hairline-strong hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                   >
                      <div className="space-y-1">

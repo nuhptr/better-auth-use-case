@@ -1,10 +1,8 @@
-"use client"
-
-import { useActionState } from "react"
-import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms.model"
-import type { AccessRoleWithPermissions } from "@models/permission.model"
-import type { AccessControlUserSummary } from "@models/settings.model"
-import { assignRoleAction } from "@viewmodels/actions/access-control.actions"
+import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms"
+import type { AccessRoleWithPermissions } from "@models/permission"
+import type { AccessControlUserSummary } from "@models/settings"
+import { assignRoleAction } from "@viewmodels/actions/access-control"
+import { useServerFormAction } from "@viewmodels/hooks/use-server-form-action"
 import { ActionStatusFeedback } from "@views/components/shared/action-status-feedback"
 import { Button, FieldError, Label } from "@views/components/ui"
 
@@ -20,7 +18,7 @@ export interface AccessRoleAssignFormProperties {
  * Renders the user-to-role assignment form wired to `assignRoleAction`.
  */
 export function AccessRoleAssignForm({ roles, users }: AccessRoleAssignFormProperties) {
-   const [assignState, submitAssignAction, isAssigningRole] = useActionState(
+   const [assignState, submitAssignAction, isAssigningRole] = useServerFormAction(
       assignRoleAction,
       INITIAL_AUTH_ACTION_STATE
    )

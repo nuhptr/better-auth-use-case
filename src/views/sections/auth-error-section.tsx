@@ -1,5 +1,5 @@
-import Link from "next/link"
-import { mapOAuthErrorMessage } from "@viewmodels/mappers/oauth-error.mapper"
+import { Link } from "@tanstack/react-router"
+import { mapOAuthErrorMessage } from "@viewmodels/mappers/oauth-error"
 import { Alert, Badge } from "@views/components/ui"
 
 /**
@@ -36,14 +36,14 @@ export function AuthErrorSection({ errorCode }: AuthErrorSectionProperties) {
 
          <div className="flex flex-col gap-2.5 sm:flex-row">
             <Link
-               href="/auth/sign-in"
+               to="/auth/sign-in"
                className="inline-flex h-10 flex-1 items-center justify-center rounded-xl border border-accent bg-accent px-4 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
             >
                Return to sign in
             </Link>
 
             <Link
-               href="/auth/sign-up"
+               to="/auth/sign-up"
                className="inline-flex h-10 flex-1 items-center justify-center rounded-xl border border-hairline-strong bg-surface-elevated px-4 text-sm font-medium text-ink-primary transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
             >
                Create account

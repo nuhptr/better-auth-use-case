@@ -1,9 +1,7 @@
-"use client"
-
-import { useActionState } from "react"
 import { Shield } from "lucide-react"
-import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms.model"
-import { seedDefaultAccessRolesAction } from "@viewmodels/actions/access-control.actions"
+import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms"
+import { seedDefaultAccessRolesAction } from "@viewmodels/actions/access-control"
+import { useServerFormAction } from "@viewmodels/hooks/use-server-form-action"
 import {
    Alert,
    Button,
@@ -19,7 +17,7 @@ import {
  * been seeded yet and the signed-in user is authorized to initialize them.
  */
 export function AccessBootstrapCard() {
-   const [seedState, submitSeedAction, isSeedingRoles] = useActionState(
+   const [seedState, submitSeedAction, isSeedingRoles] = useServerFormAction(
       seedDefaultAccessRolesAction,
       INITIAL_AUTH_ACTION_STATE
    )

@@ -1,7 +1,5 @@
-"use client"
-
 import { KeyRound } from "lucide-react"
-import { PERMISSION_CODES, type PermissionCode } from "@models/permission.model"
+import { PERMISSION_CODES, type PermissionCode } from "@models/permission"
 import { PermissionGate } from "@views/components/access-control/permission-gate"
 import { SettingsPasswordForm } from "@views/components/settings/settings-password-form"
 import {

@@ -1,4 +1,4 @@
-import Link from "next/link"
+import { Link } from "@tanstack/react-router"
 
 /**
  * Descriptor for a single item rendered inside TabsBar.
@@ -38,7 +38,7 @@ function resolveTabItemClassName(isActive: boolean, isDisabled: boolean): string
 }
 
 /**
- * Minimalist hairline horizontal navigation tab bar supporting both Next.js Link routes
+ * Minimalist hairline horizontal navigation tab bar supporting both TanStack Router Link routes
  * (with aria-current="page") and controlled interactive tab buttons (with role="tab").
  */
 export function TabsBar({
@@ -75,7 +75,7 @@ export function TabsBar({
                return (
                   <Link
                      key={tabItem.id}
-                     href={tabItem.href}
+                     to={tabItem.href}
                      aria-current={tabItem.isActive ? "page" : undefined}
                      aria-disabled={tabItem.disabled || undefined}
                      className={itemClassName}

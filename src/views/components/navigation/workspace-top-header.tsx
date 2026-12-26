@@ -1,6 +1,4 @@
-"use client"
-
-import { usePathname } from "next/navigation"
+import { useLocation } from "@tanstack/react-router"
 import { HeaderAccountControl } from "@views/components/navigation/header-account-control"
 
 interface RouteHeaderDescriptor {
@@ -46,7 +44,7 @@ function resolveRouteHeader(pathname: string): RouteHeaderDescriptor {
  * menu on the right.
  */
 export function WorkspaceTopHeader() {
-   const currentPathname = usePathname()
+   const currentPathname = useLocation({ select: (location) => location.pathname })
    const routeHeader = resolveRouteHeader(currentPathname)
 
    return (

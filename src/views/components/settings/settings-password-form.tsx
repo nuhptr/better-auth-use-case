@@ -1,8 +1,6 @@
-"use client"
-
-import { useActionState } from "react"
-import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms.model"
-import { changePasswordAction } from "@viewmodels/actions/settings.actions"
+import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms"
+import { changePasswordAction } from "@viewmodels/actions/settings"
+import { useServerFormAction } from "@viewmodels/hooks/use-server-form-action"
 import { ActionStatusFeedback } from "@views/components/shared/action-status-feedback"
 import { Button, FieldError, Input, Label } from "@views/components/ui"
 
@@ -11,7 +9,7 @@ import { Button, FieldError, Input, Label } from "@views/components/ui"
  * all other active sessions, wired to `changePasswordAction`.
  */
 export function SettingsPasswordForm() {
-   const [passwordState, submitPasswordAction, isChangingPassword] = useActionState(
+   const [passwordState, submitPasswordAction, isChangingPassword] = useServerFormAction(
       changePasswordAction,
       INITIAL_AUTH_ACTION_STATE
    )

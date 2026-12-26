@@ -1,5 +1,3 @@
-"use client"
-
 import { Dialog } from "@views/components/ui"
 import { SignInSection } from "@views/sections/sign-in-section"
 import { SignUpSection } from "@views/sections/sign-up-section"

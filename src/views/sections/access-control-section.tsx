@@ -1,11 +1,9 @@
-"use client"
-
 import {
    PERMISSION_CODES,
    type AccessRoleWithPermissions,
    type PermissionCode,
-} from "@models/permission.model"
-import type { AccessControlUserSummary } from "@models/settings.model"
+} from "@models/permission"
+import type { AccessControlUserSummary } from "@models/settings"
 import { AccessBootstrapCard } from "@views/components/access-control/access-bootstrap-card"
 import { AccessDirectoryRestrictedCard } from "@views/components/access-control/access-directory-restricted-card"
 import { AccessEffectivePermissionsCard } from "@views/components/access-control/access-effective-permissions-card"

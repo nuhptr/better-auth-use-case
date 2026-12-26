@@ -1,8 +1,6 @@
-"use client"
-
-import { useActionState } from "react"
-import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms.model"
-import { inviteOrganizationMemberAction } from "@viewmodels/actions/organization.actions"
+import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms"
+import { inviteOrganizationMemberAction } from "@viewmodels/actions/organization"
+import { useServerFormAction } from "@viewmodels/hooks/use-server-form-action"
 import { ActionStatusFeedback } from "@views/components/shared/action-status-feedback"
 import { Button, FieldError, Input, Label } from "@views/components/ui"
 
@@ -18,7 +16,7 @@ export interface OrganizationInviteFormProperties {
  * `inviteOrganizationMemberAction`.
  */
 export function OrganizationInviteForm({ organizationId }: OrganizationInviteFormProperties) {
-   const [inviteState, submitInviteAction, isInviting] = useActionState(
+   const [inviteState, submitInviteAction, isInviting] = useServerFormAction(
       inviteOrganizationMemberAction,
       INITIAL_AUTH_ACTION_STATE
    )

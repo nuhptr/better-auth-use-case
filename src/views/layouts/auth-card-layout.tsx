@@ -1,4 +1,4 @@
-import Link from "next/link"
+import { Link } from "@tanstack/react-router"
 import type { ReactNode } from "react"
 import { ArrowLeft } from "lucide-react"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader } from "@views/components/ui"
@@ -31,7 +31,7 @@ export function AuthCardLayout({ title, description, children, footer }: AuthCar
          <header className="border-b border-hairline bg-canvas/95 backdrop-blur-xs">
             <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-6">
                <Link
-                  href="/"
+                  to="/"
                   className="inline-flex items-center gap-2 rounded-md text-sm font-semibold tracking-tight text-ink-primary transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                >
                   <ArrowLeft className="size-4 shrink-0 text-ink-secondary" aria-hidden="true" />
@@ -39,7 +39,7 @@ export function AuthCardLayout({ title, description, children, footer }: AuthCar
                </Link>
 
                <Link
-                  href="/dashboard"
+                  to="/dashboard"
                   className="rounded-lg px-3 py-1.5 text-xs font-medium text-ink-secondary transition-colors hover:bg-surface hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                >
                   Dashboard

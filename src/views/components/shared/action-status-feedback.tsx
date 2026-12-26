@@ -1,6 +1,4 @@
-"use client"
-
-import type { AuthActionState } from "@models/auth-forms.model"
+import type { AuthActionState } from "@models/auth-forms"
 import { Alert } from "@views/components/ui"
 
 /**

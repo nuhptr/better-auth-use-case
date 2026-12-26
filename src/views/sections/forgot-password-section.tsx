@@ -1,9 +1,7 @@
-"use client"
-
-import Link from "next/link"
-import { useActionState } from "react"
-import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms.model"
-import { requestPasswordResetAction } from "@viewmodels/actions/auth.actions"
+import { Link } from "@tanstack/react-router"
+import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms"
+import { requestPasswordResetAction } from "@viewmodels/actions/auth"
+import { useServerFormAction } from "@viewmodels/hooks/use-server-form-action"
 import { Alert, Button, FieldError, Input, Label } from "@views/components/ui"
 
 /**
@@ -11,7 +9,7 @@ import { Alert, Button, FieldError, Input, Label } from "@views/components/ui"
  * that displays a non-leaking confirmation alert after submission.
  */
 export function ForgotPasswordSection() {
-   const [actionState, submitResetRequestAction, isPending] = useActionState(
+   const [actionState, submitResetRequestAction, isPending] = useServerFormAction(
       requestPasswordResetAction,
       INITIAL_AUTH_ACTION_STATE
    )
@@ -25,7 +23,7 @@ export function ForgotPasswordSection() {
                <p>{actionState.message}</p>
                <p className="mt-2">
                   <Link
-                     href="/auth/sign-in"
+                     to="/auth/sign-in"
                      className="font-medium underline underline-offset-4 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                   >
                      Return to sign in

@@ -1,10 +1,4 @@
-"use client"
-
-import {
-   hasPermission,
-   type PermissionCode,
-   type PermissionDefinition,
-} from "@models/permission.model"
+import { hasPermission, type PermissionCode, type PermissionDefinition } from "@models/permission"
 import { Badge } from "@views/components/ui"
 
 /**

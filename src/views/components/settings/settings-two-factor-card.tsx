@@ -1,8 +1,7 @@
-"use client"
-
+import { useState } from "react"
 import { ShieldCheck } from "lucide-react"
-import { PERMISSION_CODES, type PermissionCode } from "@models/permission.model"
-import { useTwoFactorSettings } from "@viewmodels/hooks/use-two-factor-settings.hook"
+import { PERMISSION_CODES, type PermissionCode } from "@models/permission"
+import type { PendingTwoFactorEnrollment } from "@viewmodels/queries/two-factor"
 import { PermissionGate } from "@views/components/access-control/permission-gate"
 import { SettingsTwoFactorEnrollment } from "@views/components/settings/settings-two-factor-enrollment"
 import { SettingsTwoFactorPasswordForm } from "@views/components/settings/settings-two-factor-password-form"
@@ -26,14 +25,19 @@ export interface SettingsTwoFactorCardProperties {
 
 /**
  * Renders the Two-Factor Authentication management card gated by
- * `security:manage`, delegating setup state to `useTwoFactorSettings`.
+ * `security:manage`, coordinating enrollment and disable flows via TanStack
+ * Query mutations in its child forms.
  */
 export function SettingsTwoFactorCard({
    initialTwoFactorEnabled,
    grantedPermissions,
 }: SettingsTwoFactorCardProperties) {
-   const twoFactorState = useTwoFactorSettings(initialTwoFactorEnabled)
-   const isEnabled = twoFactorState.isTwoFactorEnabled
+   const [isTwoFactorEnabled, setIsTwoFactorEnabled] = useState(initialTwoFactorEnabled)
+   const [pendingEnrollment, setPendingEnrollment] = useState<PendingTwoFactorEnrollment | null>(
+      null
+   )
+   const [statusMessage, setStatusMessage] = useState<string | null>(null)
+   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
    return (
       <Card>
@@ -43,8 +47,8 @@ export function SettingsTwoFactorCard({
                   <ShieldCheck className="size-4 shrink-0 text-ink-secondary" aria-hidden="true" />
                   <CardTitle>Two-factor authentication</CardTitle>
                </div>
-               <Badge variant={isEnabled ? "success" : "outline"}>
-                  {isEnabled ? "Enabled" : "Disabled"}
+               <Badge variant={isTwoFactorEnabled ? "success" : "outline"}>
+                  {isTwoFactorEnabled ? "Enabled" : "Disabled"}
                </Badge>
             </div>
             <CardDescription>
@@ -64,38 +68,51 @@ export function SettingsTwoFactorCard({
                   </Alert>
                }
             >
-               {twoFactorState.twoFactorStatusMessage ? (
+               {statusMessage ? (
                   <Alert tone="success" title="Two-factor status">
-                     {twoFactorState.twoFactorStatusMessage}
+                     {statusMessage}
                   </Alert>
                ) : null}
-
-               {twoFactorState.twoFactorErrorMessage ? (
+               {errorMessage ? (
                   <Alert tone="error" title="Two-factor action failed">
-                     {twoFactorState.twoFactorErrorMessage}
+                     {errorMessage}
                   </Alert>
                ) : null}
 
-               {!isEnabled && twoFactorState.pendingEnrollment ? (
+               {!isTwoFactorEnabled && pendingEnrollment ? (
                   <SettingsTwoFactorEnrollment
-                     pendingEnrollment={twoFactorState.pendingEnrollment}
-                     confirmationTotpCode={twoFactorState.confirmationTotpCode}
-                     isBusy={twoFactorState.isTwoFactorBusy}
-                     onCodeChange={twoFactorState.setConfirmationTotpCode}
-                     onConfirmSubmit={twoFactorState.handleConfirmTwoFactor}
-                     onCancelSetup={twoFactorState.handleCancelEnrollment}
+                     pendingEnrollment={pendingEnrollment}
+                     onVerified={() => {
+                        setIsTwoFactorEnabled(true)
+                        setPendingEnrollment(null)
+                        setErrorMessage(null)
+                        setStatusMessage("Two-factor authentication is now active on your account.")
+                     }}
+                     onCancel={() => {
+                        setPendingEnrollment(null)
+                        setErrorMessage(null)
+                     }}
+                     onError={setErrorMessage}
                   />
                ) : (
                   <SettingsTwoFactorPasswordForm
-                     mode={isEnabled ? "disable" : "enable"}
-                     passwordValue={twoFactorState.twoFactorPassword}
-                     isBusy={twoFactorState.isTwoFactorBusy}
-                     onPasswordChange={twoFactorState.setTwoFactorPassword}
-                     onFormSubmit={
-                        isEnabled
-                           ? twoFactorState.handleDisableTwoFactor
-                           : twoFactorState.handleEnableTwoFactor
-                     }
+                     mode={isTwoFactorEnabled ? "disable" : "enable"}
+                     onEnrollmentReady={(enrollmentData) => {
+                        setPendingEnrollment(enrollmentData)
+                        setErrorMessage(null)
+                        setStatusMessage(
+                           "Add the setup URI below to your authenticator app, save your backup codes, and enter a 6-digit code to finish."
+                        )
+                     }}
+                     onDisabled={() => {
+                        setIsTwoFactorEnabled(false)
+                        setPendingEnrollment(null)
+                        setErrorMessage(null)
+                        setStatusMessage(
+                           "Two-factor authentication has been disabled for your account."
+                        )
+                     }}
+                     onError={setErrorMessage}
                   />
                )}
             </PermissionGate>

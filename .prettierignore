@@ -7,15 +7,19 @@ pnpm-lock.yaml
 yarn.lock
 *.lock
 
-# Next.js & build outputs
-.next/
-out/
-build/
+# TanStack Start / Vite / Nitro build outputs
+.output/
+.nitro/
+.tanstack/
+.vinxi/
 dist/
+build/
 coverage/
 .vercel/
 *.tsbuildinfo
-next-env.d.ts
+src/routeTree.gen.ts
+src/env.d.ts
+src/generated/
 
 # Generated database migrations
 prisma/migrations/

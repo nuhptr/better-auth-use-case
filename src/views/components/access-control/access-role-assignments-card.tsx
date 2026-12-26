@@ -1,12 +1,10 @@
-"use client"
-
 import { Users } from "lucide-react"
 import {
    PERMISSION_CODES,
    type AccessRoleWithPermissions,
    type PermissionCode,
-} from "@models/permission.model"
-import type { AccessControlUserSummary } from "@models/settings.model"
+} from "@models/permission"
+import type { AccessControlUserSummary } from "@models/settings"
 import { AccessRoleAssignForm } from "@views/components/access-control/access-role-assign-form"
 import { AccessRoleAssignmentRow } from "@views/components/access-control/access-role-assignment-row"
 import { PermissionGate } from "@views/components/access-control/permission-gate"
