@@ -1,10 +1,8 @@
-"use client"
-
-import Link from "next/link"
+import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 import { Check, Copy } from "lucide-react"
-import type { OrganizationInvitationSummary } from "@models/organization.model"
-import { formatShortCalendarDate } from "@viewmodels/mappers/date-format.mapper"
+import type { OrganizationInvitationSummary } from "@models/organization"
+import { formatShortCalendarDate } from "@viewmodels/mappers/date-format"
 import { Badge, Button } from "@views/components/ui"
 
 /**
@@ -76,7 +74,8 @@ export function OrganizationInvitationRow({ invitation }: OrganizationInvitation
                </Button>
 
                <Link
-                  href={acceptHref}
+                  to="/organizations/accept-invitation/$invitationId"
+                  params={{ invitationId: invitation.id }}
                   className="inline-flex h-8 items-center justify-center rounded-lg border border-hairline-strong bg-canvas px-3 text-xs font-medium text-ink-primary transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                >
                   Open link

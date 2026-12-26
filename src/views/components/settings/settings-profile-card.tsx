@@ -1,8 +1,6 @@
-"use client"
-
 import { UserCheck } from "lucide-react"
-import { PERMISSION_CODES, type PermissionCode } from "@models/permission.model"
-import type { AccountSettingsSnapshot } from "@models/settings.model"
+import { PERMISSION_CODES, type PermissionCode } from "@models/permission"
+import type { AccountSettingsSnapshot } from "@models/settings"
 import { PermissionGate } from "@views/components/access-control/permission-gate"
 import { SettingsProfileForm } from "@views/components/settings/settings-profile-form"
 import {

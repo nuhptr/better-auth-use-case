@@ -1,12 +1,9 @@
-"use client"
-
-import { useActionState, useState } from "react"
-import { useRouter } from "next/navigation"
 import { Fingerprint, Mail } from "lucide-react"
-import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms.model"
-import { sanitizeCallbackUrl } from "@models/routes.model"
-import { betterAuthClient } from "@services/adapters/better-auth.client"
-import { sendMagicLinkAction } from "@viewmodels/actions/passwordless.actions"
+import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms"
+import { sanitizeCallbackUrl } from "@models/routes"
+import { sendMagicLinkAction } from "@viewmodels/actions/passwordless"
+import { useServerFormAction } from "@viewmodels/hooks/use-server-form-action"
+import { usePasskeySignInMutation } from "@viewmodels/queries/auth"
 import { Alert, Button, FieldError, Input, Label, Separator } from "@views/components/ui"
 
 /**
@@ -18,53 +15,20 @@ export interface PasswordlessAuthPanelProperties {
 }
 
 /**
- * Minimalist passwordless sign-in panel offering two frictionless flows:
- * 1. One-time email magic link via `sendMagicLinkAction` (React 19 `useActionState`)
- * 2. WebAuthn / FIDO2 Passkey sign-in via `betterAuthClient.signIn.passkey()`
+ * Minimalist passwordless sign-in panel offering one-time email magic links
+ * and WebAuthn passkey authentication backed by `usePasskeySignInMutation`.
  */
 export function PasswordlessAuthPanel({ callbackUrl }: PasswordlessAuthPanelProperties) {
-   const router = useRouter()
-   const [magicLinkState, submitMagicLinkAction, isSendingMagicLink] = useActionState(
+   const [magicLinkState, submitMagicLinkAction, isSendingMagicLink] = useServerFormAction(
       sendMagicLinkAction,
       INITIAL_AUTH_ACTION_STATE
    )
-
-   const [isPasskeyPending, setIsPasskeyPending] = useState(false)
-   const [passkeyErrorMessage, setPasskeyErrorMessage] = useState<string | null>(null)
-   const [passkeyStatusMessage, setPasskeyStatusMessage] = useState<string | null>(null)
+   const passkeyMutation = usePasskeySignInMutation(callbackUrl)
 
    const emailErrorMessage = magicLinkState.fieldErrors?.email
    const destinationPath = sanitizeCallbackUrl(callbackUrl)
-
-   async function handlePasskeySignIn() {
-      setIsPasskeyPending(true)
-      setPasskeyErrorMessage(null)
-      setPasskeyStatusMessage(null)
-
-      try {
-         const passkeyResponse = await betterAuthClient.signIn.passkey()
-
-         if (passkeyResponse?.error) {
-            setPasskeyErrorMessage(
-               passkeyResponse.error.message ??
-                  "Passkey sign-in was cancelled or could not be verified. Please try again."
-            )
-            setIsPasskeyPending(false)
-            return
-         }
-
-         setPasskeyStatusMessage("Passkey verified. Redirecting to your workspace...")
-         router.push(destinationPath)
-         router.refresh()
-      } catch (caughtError: unknown) {
-         const fallbackMessage =
-            caughtError instanceof Error
-               ? caughtError.message
-               : "Unable to complete passkey sign-in on this device."
-         setPasskeyErrorMessage(fallbackMessage)
-         setIsPasskeyPending(false)
-      }
-   }
+   const isPasskeyBusy = passkeyMutation.isPending
+   const passkeyError = passkeyMutation.error?.message ?? null
 
    return (
       <div className="space-y-5">
@@ -72,13 +36,11 @@ export function PasswordlessAuthPanel({ callbackUrl }: PasswordlessAuthPanelProp
             {callbackUrl ? (
                <input type="hidden" name="callbackUrl" value={destinationPath} />
             ) : null}
-
             {magicLinkState.status === "success" && magicLinkState.message ? (
                <Alert tone="success" title="Magic link sent">
                   {magicLinkState.message}
                </Alert>
             ) : null}
-
             {magicLinkState.status === "error" && magicLinkState.message ? (
                <Alert tone="error" title="Could not send magic link">
                   {magicLinkState.message}
@@ -96,7 +58,7 @@ export function PasswordlessAuthPanel({ callbackUrl }: PasswordlessAuthPanelProp
                   autoComplete="email"
                   placeholder="name@example.com"
                   required
-                  disabled={isSendingMagicLink || isPasskeyPending}
+                  disabled={isSendingMagicLink || isPasskeyBusy}
                   hasError={Boolean(emailErrorMessage)}
                   aria-describedby={emailErrorMessage ? "passwordless-magic-link-error" : undefined}
                />
@@ -107,7 +69,7 @@ export function PasswordlessAuthPanel({ callbackUrl }: PasswordlessAuthPanelProp
                type="submit"
                className="w-full"
                isLoading={isSendingMagicLink}
-               disabled={isPasskeyPending}
+               disabled={isPasskeyBusy}
             >
                <Mail className="size-4 shrink-0" aria-hidden="true" />
                <span>Send magic link</span>
@@ -117,25 +79,18 @@ export function PasswordlessAuthPanel({ callbackUrl }: PasswordlessAuthPanelProp
          <Separator label="or use a passkey" />
 
          <div className="space-y-3">
-            {passkeyStatusMessage ? (
-               <Alert tone="success" title="Signed in with passkey">
-                  {passkeyStatusMessage}
-               </Alert>
-            ) : null}
-
-            {passkeyErrorMessage ? (
+            {passkeyError ? (
                <Alert tone="error" title="Passkey sign-in failed">
-                  {passkeyErrorMessage}
+                  {passkeyError}
                </Alert>
             ) : null}
-
             <Button
                type="button"
                variant="secondary"
                className="w-full"
-               isLoading={isPasskeyPending}
+               isLoading={isPasskeyBusy}
                disabled={isSendingMagicLink}
-               onClick={handlePasskeySignIn}
+               onClick={() => passkeyMutation.mutate()}
             >
                <Fingerprint className="size-4 shrink-0" aria-hidden="true" />
                <span>Sign in with a passkey</span>

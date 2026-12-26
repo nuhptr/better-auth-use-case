@@ -1,9 +1,7 @@
-"use client"
-
-import Link from "next/link"
-import { useActionState } from "react"
-import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms.model"
-import { signUpWithEmailAction } from "@viewmodels/actions/auth.actions"
+import { Link } from "@tanstack/react-router"
+import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms"
+import { signUpWithEmailAction } from "@viewmodels/actions/auth"
+import { useServerFormAction } from "@viewmodels/hooks/use-server-form-action"
 import { SocialAuthButtons } from "@views/components/auth/social-auth-buttons"
 import { Alert, Button, FieldError, Input, Label, Separator } from "@views/components/ui"
 
@@ -20,7 +18,7 @@ export interface SignUpSectionProperties {
  * verification confirmation feedback, and social OAuth options.
  */
 export function SignUpSection({ callbackUrl }: SignUpSectionProperties = {}) {
-   const [actionState, submitSignUpAction, isPending] = useActionState(
+   const [actionState, submitSignUpAction, isPending] = useServerFormAction(
       signUpWithEmailAction,
       INITIAL_AUTH_ACTION_STATE
    )
@@ -29,9 +27,6 @@ export function SignUpSection({ callbackUrl }: SignUpSectionProperties = {}) {
    const emailErrorMessage = actionState.fieldErrors?.email
    const passwordErrorMessage = actionState.fieldErrors?.password
    const confirmPasswordErrorMessage = actionState.fieldErrors?.confirmPassword
-   const verifyEmailHref = actionState.emailHint
-      ? `/auth/verify-email?email=${encodeURIComponent(actionState.emailHint)}`
-      : "/auth/verify-email"
 
    return (
       <div className="space-y-5">
@@ -41,7 +36,8 @@ export function SignUpSection({ callbackUrl }: SignUpSectionProperties = {}) {
                   <p>{actionState.message}</p>
                   <p className="mt-2">
                      <Link
-                        href={verifyEmailHref}
+                        to="/auth/verify-email"
+                        search={actionState.emailHint ? { email: actionState.emailHint } : {}}
                         className="font-medium underline underline-offset-4 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                      >
                         Need another verification link?

@@ -1,16 +1,15 @@
-"use client"
-
-import { useActionState, useState } from "react"
-import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms.model"
-import { createOrganizationAction } from "@viewmodels/actions/organization.actions"
+import { useState } from "react"
+import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms"
+import { createOrganizationAction } from "@viewmodels/actions/organization"
+import { useServerFormAction } from "@viewmodels/hooks/use-server-form-action"
 import { ActionStatusFeedback } from "@views/components/shared/action-status-feedback"
 import { Button, FieldError, Input, Label } from "@views/components/ui"
 
 /**
- * Converts a human-readable organization name into a lowercase URL-safe slug.
+ * Converts a display name into a lowercase hyphen-delimited organization slug.
  */
-function buildSlugFromName(rawOrganizationName: string): string {
-   return rawOrganizationName
+function slugifyOrganizationName(rawName: string): string {
+   return rawName
       .toLowerCase()
       .trim()
       .replace(/[^a-z0-9]+/g, "-")
@@ -23,28 +22,16 @@ function buildSlugFromName(rawOrganizationName: string): string {
  * wired to `createOrganizationAction`.
  */
 export function OrganizationCreateForm() {
-   const [createState, submitCreateAction, isCreating] = useActionState(
+   const [createState, submitCreateAction, isCreating] = useServerFormAction(
       createOrganizationAction,
       INITIAL_AUTH_ACTION_STATE
    )
-   const [organizationNameInput, setOrganizationNameInput] = useState("")
-   const [organizationSlugInput, setOrganizationSlugInput] = useState("")
-   const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(false)
+   const [organizationName, setOrganizationName] = useState("")
+   const [manualSlug, setManualSlug] = useState<string | null>(null)
 
+   const resolvedSlug = manualSlug ?? slugifyOrganizationName(organizationName)
    const createNameError = createState.fieldErrors?.name
    const createSlugError = createState.fieldErrors?.slug
-
-   function handleOrganizationNameChange(nextName: string) {
-      setOrganizationNameInput(nextName)
-      if (!isSlugManuallyEdited) {
-         setOrganizationSlugInput(buildSlugFromName(nextName))
-      }
-   }
-
-   function handleOrganizationSlugChange(nextSlug: string) {
-      setIsSlugManuallyEdited(nextSlug.trim().length > 0)
-      setOrganizationSlugInput(nextSlug)
-   }
 
    return (
       <form action={submitCreateAction} className="space-y-5">
@@ -64,8 +51,8 @@ export function OrganizationCreateForm() {
                   name="name"
                   type="text"
                   placeholder="Acme Engineering"
-                  value={organizationNameInput}
-                  onChange={(changeEvent) => handleOrganizationNameChange(changeEvent.target.value)}
+                  value={organizationName}
+                  onChange={(changeEvent) => setOrganizationName(changeEvent.target.value)}
                   required
                   disabled={isCreating}
                   hasError={Boolean(createNameError)}
@@ -83,8 +70,11 @@ export function OrganizationCreateForm() {
                   name="slug"
                   type="text"
                   placeholder="acme-engineering"
-                  value={organizationSlugInput}
-                  onChange={(changeEvent) => handleOrganizationSlugChange(changeEvent.target.value)}
+                  value={resolvedSlug}
+                  onChange={(changeEvent) => {
+                     const nextValue = changeEvent.target.value
+                     setManualSlug(nextValue.trim().length > 0 ? nextValue : null)
+                  }}
                   required
                   disabled={isCreating}
                   hasError={Boolean(createSlugError)}

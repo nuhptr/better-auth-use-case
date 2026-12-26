@@ -1,4 +1,4 @@
-import type { ArchitectureLayerItem } from "@models/auth.model"
+import type { ArchitectureLayerItem } from "@models/auth"
 
 /**
  * Props accepted by the minimalist FoundationStatusCard presentational component.

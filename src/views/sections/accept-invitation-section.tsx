@@ -1,11 +1,9 @@
-"use client"
-
-import Link from "next/link"
-import { useActionState } from "react"
+import { Link } from "@tanstack/react-router"
 import { ArrowRight, Building2, CheckCircle2 } from "lucide-react"
-import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms.model"
-import type { OrganizationInvitationSummary } from "@models/organization.model"
-import { acceptOrganizationInvitationAction } from "@viewmodels/actions/organization.actions"
+import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms"
+import type { OrganizationInvitationSummary } from "@models/organization"
+import { acceptOrganizationInvitationAction } from "@viewmodels/actions/organization"
+import { useServerFormAction } from "@viewmodels/hooks/use-server-form-action"
 import {
    Alert,
    Badge,
@@ -47,10 +45,10 @@ function formatExpirationTimestamp(isoDateString: string): string {
 /**
  * Minimalist invitation acceptance view validating invitation availability and
  * status, displaying organization metadata, and invoking
- * `acceptOrganizationInvitationAction` via React 19 `useActionState`.
+ * `acceptOrganizationInvitationAction` via `useServerFormAction`.
  */
 export function AcceptInvitationSection({ invitation }: AcceptInvitationSectionProperties) {
-   const [acceptState, submitAcceptAction, isAccepting] = useActionState(
+   const [acceptState, submitAcceptAction, isAccepting] = useServerFormAction(
       acceptOrganizationInvitationAction,
       INITIAL_AUTH_ACTION_STATE
    )
@@ -86,7 +84,7 @@ export function AcceptInvitationSection({ invitation }: AcceptInvitationSectionP
 
                <div className="flex justify-end">
                   <Link
-                     href="/organizations"
+                     to="/organizations"
                      className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-hairline-strong bg-surface-elevated px-4 text-sm font-medium text-ink-primary transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                   >
                      <span>Back to organizations</span>
@@ -149,7 +147,7 @@ export function AcceptInvitationSection({ invitation }: AcceptInvitationSectionP
 
                   <div className="flex justify-end">
                      <Link
-                        href="/organizations"
+                        to="/organizations"
                         className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-accent bg-accent px-4 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                      >
                         <span>Open organizations</span>
@@ -165,7 +163,7 @@ export function AcceptInvitationSection({ invitation }: AcceptInvitationSectionP
                   <input type="hidden" name="invitationId" value={invitation.id} />
 
                   <Link
-                     href="/organizations"
+                     to="/organizations"
                      className="inline-flex h-10 items-center justify-center rounded-xl border border-transparent px-4 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                   >
                      Cancel

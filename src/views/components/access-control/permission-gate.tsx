@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { hasPermission, type PermissionCode } from "@models/permission.model"
+import { hasPermission, type PermissionCode } from "@models/permission"
 
 /**
  * Props accepted by the declarative PermissionGate authorization component.

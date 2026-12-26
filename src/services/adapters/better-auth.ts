@@ -1,14 +1,19 @@
 import { passkey } from "@better-auth/passkey"
 import { betterAuth } from "better-auth"
 import { prismaAdapter } from "better-auth/adapters/prisma"
-import { nextCookies } from "better-auth/next-js"
 import { haveIBeenPwned, magicLink, organization, twoFactor } from "better-auth/plugins"
+import { tanstackStartCookies } from "better-auth/tanstack-start"
 import { ENV } from "varlock/env"
-import type { AuthSessionSnapshot } from "@models/auth.model"
-import { escapeHtml, sanitizeEmailLinkUrl } from "@models/security.model"
-import type { AuthSessionReader, SessionReadOptions } from "@services/ports/auth.port"
-import { dispatchTransactionalEmail } from "@services/adapters/email.factory"
-import { prismaClient } from "@services/adapters/prisma.client"
+import type { AuthSessionSnapshot } from "@models/auth"
+import {
+   sendAccountVerificationEmail,
+   sendEmailChangeConfirmationEmail,
+   sendMagicLinkSignInEmail,
+   sendOrganizationInvitationEmail,
+   sendPasswordResetEmail,
+} from "@services/adapters/better-auth-emails"
+import { prismaClient } from "@services/adapters/prisma.server"
+import type { AuthSessionReader, SessionReadOptions } from "@services/ports/auth"
 
 const FIVE_MINUTES_IN_SECONDS = 5 * 60
 const APPLICATION_ISSUER_NAME = "Better Auth Use Case"
@@ -25,8 +30,7 @@ interface ConfiguredSocialProviders {
 
 /**
  * Builds the conditional OAuth social providers map from varlock-validated
- * environment variables, enabling each provider only when both its client ID
- * and client secret are present.
+ * environment variables, enabling each provider only when both credentials exist.
  */
 function buildSocialProviders(): ConfiguredSocialProviders {
    const configuredProviders: ConfiguredSocialProviders = {}
@@ -49,41 +53,25 @@ function buildSocialProviders(): ConfiguredSocialProviders {
 }
 
 /**
- * Primary Better Auth server engine configured with the Prisma v7 PostgreSQL
- * adapter, trusted origins, sliding rate limiting, Have I Been Pwned password
- * breach protection, email/password verification and reset flows, conditional
- * GitHub and Google OAuth providers with account linking, Two-Factor, Magic
- * Link, Passkey, Organization plugins, and the Next.js App Router cookie plugin
- * registered last.
+ * Primary Better Auth server engine configured with Prisma v7 PostgreSQL,
+ * trusted origins, sliding rate limiting, Have I Been Pwned protection, OAuth
+ * linking, Two-Factor, Magic Link, Passkey, Organization, and TanStack Start
+ * cookie propagation registered last.
  */
 export const betterAuthInstance = betterAuth({
-   database: prismaAdapter(prismaClient, {
-      provider: "postgresql",
-   }),
+   database: prismaAdapter(prismaClient, { provider: "postgresql" }),
    secret: ENV.BETTER_AUTH_SECRET,
    baseURL: ENV.BETTER_AUTH_URL,
-   trustedOrigins: [ENV.BETTER_AUTH_URL, ENV.NEXT_PUBLIC_APP_URL],
+   trustedOrigins: [ENV.BETTER_AUTH_URL, ENV.APP_URL],
    rateLimit: {
       enabled: true,
       window: 60,
       max: 30,
       customRules: {
-         "/sign-in/email": {
-            window: 60,
-            max: 5,
-         },
-         "/two-factor/*": {
-            window: 60,
-            max: 5,
-         },
-         "/request-password-reset": {
-            window: 60,
-            max: 3,
-         },
-         "/sign-in/magic-link": {
-            window: 60,
-            max: 3,
-         },
+         "/sign-in/email": { window: 60, max: 5 },
+         "/two-factor/*": { window: 60, max: 5 },
+         "/request-password-reset": { window: 60, max: 3 },
+         "/sign-in/magic-link": { window: 60, max: 3 },
       },
    },
    emailAndPassword: {
@@ -91,48 +79,17 @@ export const betterAuthInstance = betterAuth({
       minPasswordLength: 8,
       maxPasswordLength: 128,
       requireEmailVerification: true,
-      async sendResetPassword(resetPasswordPayload) {
-         const safeResetUrl = sanitizeEmailLinkUrl(resetPasswordPayload.url)
-         const escapedResetUrl = escapeHtml(safeResetUrl)
-
-         await dispatchTransactionalEmail({
-            recipientEmail: resetPasswordPayload.user.email,
-            subject: "Reset your Better Auth Use Case password",
-            htmlBody: `<p>Use the link below to reset your password:</p><p><a href="${escapedResetUrl}">Reset password</a></p>`,
-            textBody: `Use the link below to reset your password: ${safeResetUrl}`,
-         })
-      },
+      sendResetPassword: sendPasswordResetEmail,
    },
    emailVerification: {
       sendOnSignUp: true,
       autoSignInAfterVerification: true,
-      async sendVerificationEmail(verificationPayload) {
-         const safeVerificationUrl = sanitizeEmailLinkUrl(verificationPayload.url)
-         const escapedVerificationUrl = escapeHtml(safeVerificationUrl)
-
-         await dispatchTransactionalEmail({
-            recipientEmail: verificationPayload.user.email,
-            subject: "Verify your Better Auth Use Case email address",
-            htmlBody: `<p>Confirm your email address by visiting the link below:</p><p><a href="${escapedVerificationUrl}">Verify email address</a></p>`,
-            textBody: `Confirm your email address by visiting: ${safeVerificationUrl}`,
-         })
-      },
+      sendVerificationEmail: sendAccountVerificationEmail,
    },
    user: {
       changeEmail: {
          enabled: true,
-         async sendChangeEmailConfirmation(changeEmailPayload) {
-            const safeConfirmationUrl = sanitizeEmailLinkUrl(changeEmailPayload.url)
-            const escapedConfirmationUrl = escapeHtml(safeConfirmationUrl)
-            const escapedNewEmail = escapeHtml(changeEmailPayload.newEmail)
-
-            await dispatchTransactionalEmail({
-               recipientEmail: changeEmailPayload.user.email,
-               subject: "Confirm your Better Auth Use Case email change",
-               htmlBody: `<p>A request was made to change your email address to <strong>${escapedNewEmail}</strong>.</p><p><a href="${escapedConfirmationUrl}">Confirm email change</a></p>`,
-               textBody: `A request was made to change your email address to ${changeEmailPayload.newEmail}. Confirm here: ${safeConfirmationUrl}`,
-            })
-         },
+         sendChangeEmailConfirmation: sendEmailChangeConfirmationEmail,
       },
    },
    socialProviders: buildSocialProviders(),
@@ -143,60 +100,20 @@ export const betterAuthInstance = betterAuth({
          allowDifferentEmails: true,
       },
    },
-   onAPIError: {
-      errorURL: "/auth/error",
-   },
-   session: {
-      cookieCache: {
-         enabled: true,
-         maxAge: FIVE_MINUTES_IN_SECONDS,
-      },
-   },
+   onAPIError: { errorURL: "/auth/error" },
+   session: { cookieCache: { enabled: true, maxAge: FIVE_MINUTES_IN_SECONDS } },
    plugins: [
       haveIBeenPwned(),
-      twoFactor({
-         issuer: APPLICATION_ISSUER_NAME,
-      }),
-      magicLink({
-         async sendMagicLink(magicLinkPayload) {
-            const safeMagicLinkUrl = sanitizeEmailLinkUrl(magicLinkPayload.url)
-            const escapedMagicLinkUrl = escapeHtml(safeMagicLinkUrl)
-
-            await dispatchTransactionalEmail({
-               recipientEmail: magicLinkPayload.email,
-               subject: "Your Better Auth Use Case magic sign-in link",
-               htmlBody: `<p>Sign in without a password using the link below:</p><p><a href="${escapedMagicLinkUrl}">Sign in with magic link</a></p>`,
-               textBody: `Sign in without a password using this link: ${safeMagicLinkUrl}`,
-            })
-         },
-      }),
-      passkey({
-         rpName: APPLICATION_ISSUER_NAME,
-      }),
-      organization({
-         async sendInvitationEmail(invitationPayload) {
-            const rawInvitationUrl = `${ENV.BETTER_AUTH_URL}/organizations/accept-invitation/${encodeURIComponent(invitationPayload.id)}`
-            const safeInvitationUrl = sanitizeEmailLinkUrl(rawInvitationUrl)
-            const escapedInvitationUrl = escapeHtml(safeInvitationUrl)
-            const escapedInviterName = escapeHtml(invitationPayload.inviter.user.name)
-            const escapedOrganizationName = escapeHtml(invitationPayload.organization.name)
-
-            await dispatchTransactionalEmail({
-               recipientEmail: invitationPayload.email,
-               subject: `You are invited to join ${invitationPayload.organization.name}`,
-               htmlBody: `<p>${escapedInviterName} invited you to join <strong>${escapedOrganizationName}</strong>.</p><p><a href="${escapedInvitationUrl}">Accept invitation</a></p>`,
-               textBody: `${invitationPayload.inviter.user.name} invited you to join ${invitationPayload.organization.name}: ${safeInvitationUrl}`,
-            })
-         },
-      }),
-      nextCookies(),
+      twoFactor({ issuer: APPLICATION_ISSUER_NAME }),
+      magicLink({ sendMagicLink: sendMagicLinkSignInEmail }),
+      passkey({ rpName: APPLICATION_ISSUER_NAME }),
+      organization({ sendInvitationEmail: sendOrganizationInvitationEmail }),
+      tanstackStartCookies(),
    ],
 })
 
 /**
  * Concrete AuthSessionReader adapter delegating session lookups to Better Auth.
- * High-level ViewModels and Server Components depend on the AuthSessionReader
- * port instead of coupling directly to Better Auth internals.
  */
 export const betterAuthSessionReader: AuthSessionReader = {
    async getCurrentSession(
@@ -205,11 +122,7 @@ export const betterAuthSessionReader: AuthSessionReader = {
    ): Promise<AuthSessionSnapshot | null> {
       const rawSessionResponse = await betterAuthInstance.api.getSession({
          headers: requestHeaders,
-         query: readOptions?.disableCookieCache
-            ? {
-                 disableCookieCache: true,
-              }
-            : undefined,
+         query: readOptions?.disableCookieCache ? { disableCookieCache: true } : undefined,
       })
 
       if (!rawSessionResponse) {

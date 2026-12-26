@@ -1,0 +1,79 @@
+import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router"
+import type { ReactNode } from "react"
+import appStylesUrl from "@styles/globals.css?url"
+import { getRootSessionLoader } from "@viewmodels/loaders/root-session"
+import { NotFoundSection } from "@views/sections/not-found-section"
+
+/**
+ * TanStack Start root route configuring document metadata, Google Fonts,
+ * Tailwind CSS v4 tokens, and optional root session hydration.
+ */
+export const Route = createRootRoute({
+   loader: () => getRootSessionLoader(),
+   head: () => ({
+      meta: [
+         { charSet: "utf-8" },
+         { name: "viewport", content: "width=device-width, initial-scale=1" },
+         { title: "Better Auth Use Case" },
+         {
+            name: "description",
+            content:
+               "Reference TanStack Start authentication application built with Better Auth, MVVM, SOLID principles, Prisma v7, and varlock.",
+         },
+      ],
+      links: [
+         { rel: "stylesheet", href: appStylesUrl },
+         { rel: "preconnect", href: "https://fonts.googleapis.com" },
+         {
+            rel: "preconnect",
+            href: "https://fonts.gstatic.com",
+            crossOrigin: "anonymous",
+         },
+         {
+            rel: "stylesheet",
+            href: "https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&display=swap",
+         },
+      ],
+   }),
+   component: RootRouteComponent,
+   notFoundComponent: NotFoundSection,
+})
+
+/**
+ * Props accepted by the RootDocument HTML shell.
+ */
+interface RootDocumentProperties {
+   readonly children: ReactNode
+}
+
+/**
+ * Renders the root HTML document frame with head metadata and hydration scripts.
+ */
+function RootDocument({ children }: RootDocumentProperties) {
+   return (
+      <html lang="en" suppressHydrationWarning>
+         <head>
+            <HeadContent />
+         </head>
+         <body
+            className="bg-canvas font-sans text-ink-primary antialiased"
+            suppressHydrationWarning
+         >
+            {children}
+            <Scripts />
+         </body>
+      </html>
+   )
+}
+
+/**
+ * Root route component wrapping the active TanStack Router outlet inside the
+ * HTML document shell.
+ */
+function RootRouteComponent() {
+   return (
+      <RootDocument>
+         <Outlet />
+      </RootDocument>
+   )
+}

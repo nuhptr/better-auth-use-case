@@ -1,6 +1,5 @@
-"use client"
-
-import type { KeyboardEvent } from "react"
+import { Switch as BaseSwitch } from "@base-ui/react/switch"
+import { mergeClassNames } from "./class-names"
 
 /**
  * Props accepted by the accessible Switch toggle component.
@@ -16,8 +15,8 @@ export interface SwitchProperties {
 }
 
 /**
- * Accessible toggle switch primitive implementing role="switch", aria-checked,
- * Space and Enter keyboard activation, and a crisp focus-visible outline.
+ * Accessible toggle switch built on `@base-ui/react/switch` (devl.dev / coss UI
+ * foundation) with native keyboard activation and focus-visible styling.
  */
 export function Switch({
    id,
@@ -26,51 +25,25 @@ export function Switch({
    disabled = false,
    ariaLabel,
    ariaLabelledBy,
-   className = "",
+   className,
 }: SwitchProperties) {
-   const handleToggle = () => {
-      if (disabled) {
-         return
-      }
-      onCheckedChange(!checked)
-   }
-
-   const handleKeyDown = (keyboardEvent: KeyboardEvent<HTMLButtonElement>) => {
-      if (keyboardEvent.key === " " || keyboardEvent.key === "Enter") {
-         keyboardEvent.preventDefault()
-         handleToggle()
-      }
-   }
-
-   const trackClassName = [
-      "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors",
-      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
-      "disabled:cursor-not-allowed disabled:opacity-50",
-      checked ? "border-accent bg-accent" : "border-hairline-strong bg-surface",
-      className,
-   ]
-      .filter(Boolean)
-      .join(" ")
-
-   const thumbClassName = [
-      "pointer-events-none block size-4 rounded-full transition-transform",
-      checked ? "translate-x-5.5 bg-accent-foreground" : "translate-x-1 bg-ink-secondary",
-   ].join(" ")
-
    return (
-      <button
+      <BaseSwitch.Root
          id={id}
-         type="button"
-         role="switch"
-         aria-checked={checked}
+         checked={checked}
+         onCheckedChange={onCheckedChange}
+         disabled={disabled}
          aria-label={ariaLabel}
          aria-labelledby={ariaLabelledBy}
-         disabled={disabled}
-         onClick={handleToggle}
-         onKeyDown={handleKeyDown}
-         className={trackClassName}
+         className={mergeClassNames(
+            "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors",
+            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
+            "disabled:cursor-not-allowed disabled:opacity-50",
+            "data-checked:border-accent data-checked:bg-accent border-hairline-strong bg-surface",
+            className
+         )}
       >
-         <span className={thumbClassName} aria-hidden="true" />
-      </button>
+         <BaseSwitch.Thumb className="pointer-events-none block size-4 translate-x-1 rounded-full bg-ink-secondary transition-transform data-checked:translate-x-5.5 data-checked:bg-accent-foreground" />
+      </BaseSwitch.Root>
    )
 }

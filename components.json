@@ -1,0 +1,25 @@
+{
+   "$schema": "https://ui.shadcn.com/schema.json",
+   "style": "default",
+   "rsc": false,
+   "tsx": true,
+   "tailwind": {
+      "config": "",
+      "css": "src/styles/globals.css",
+      "baseColor": "neutral",
+      "cssVariables": true,
+      "prefix": ""
+   },
+   "iconLibrary": "lucide",
+   "aliases": {
+      "components": "@views/components",
+      "utils": "@views/components/ui/class-names",
+      "ui": "@views/components/ui",
+      "lib": "@views/components/ui",
+      "hooks": "@viewmodels/hooks"
+   },
+   "registries": {
+      "@devl": "https://devl.dev/r/{name}.json",
+      "@coss": "https://coss.com/ui/r/{name}.json"
+   }
+}

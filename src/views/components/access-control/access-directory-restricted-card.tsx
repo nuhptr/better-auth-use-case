@@ -1,7 +1,5 @@
-"use client"
-
 import { Shield } from "lucide-react"
-import { PERMISSION_CODES } from "@models/permission.model"
+import { PERMISSION_CODES } from "@models/permission"
 import {
    Alert,
    Card,

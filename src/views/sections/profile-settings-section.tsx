@@ -1,7 +1,5 @@
-"use client"
-
-import { PERMISSION_CODES, type PermissionCode } from "@models/permission.model"
-import type { AccountSettingsSnapshot } from "@models/settings.model"
+import { PERMISSION_CODES, type PermissionCode } from "@models/permission"
+import type { AccountSettingsSnapshot } from "@models/settings"
 import { PasskeyEnrollmentCard } from "@views/components/settings/passkey-enrollment-card"
 import { PermissionGate } from "@views/components/access-control/permission-gate"
 import { SettingsLinkedAccountsCard } from "@views/components/settings/settings-linked-accounts-card"

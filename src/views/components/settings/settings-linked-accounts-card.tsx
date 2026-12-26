@@ -1,8 +1,6 @@
-"use client"
-
 import { Link2 } from "lucide-react"
-import { PERMISSION_CODES, type PermissionCode } from "@models/permission.model"
-import type { LinkedAccountSummary } from "@models/settings.model"
+import { PERMISSION_CODES, type PermissionCode } from "@models/permission"
+import type { LinkedAccountSummary } from "@models/settings"
 import { PermissionGate } from "@views/components/access-control/permission-gate"
 import { SettingsSocialProviderGrid } from "@views/components/settings/settings-social-provider-grid"
 import { SettingsUnlinkAccountRow } from "@views/components/settings/settings-unlink-account-row"

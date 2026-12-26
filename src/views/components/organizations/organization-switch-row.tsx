@@ -1,10 +1,8 @@
-"use client"
-
-import { useActionState } from "react"
-import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms.model"
-import type { OrganizationSummary } from "@models/organization.model"
-import { setActiveOrganizationAction } from "@viewmodels/actions/organization.actions"
-import { formatShortCalendarDate } from "@viewmodels/mappers/date-format.mapper"
+import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms"
+import type { OrganizationSummary } from "@models/organization"
+import { setActiveOrganizationAction } from "@viewmodels/actions/organization"
+import { useServerFormAction } from "@viewmodels/hooks/use-server-form-action"
+import { formatShortCalendarDate } from "@viewmodels/mappers/date-format"
 import { Alert, Badge, Button } from "@views/components/ui"
 
 /**
@@ -17,10 +15,10 @@ export interface OrganizationSwitchRowProperties {
 
 /**
  * Renders a single organization membership row with an isolated
- * `useActionState` workspace-switcher form.
+ * `useServerFormAction` workspace-switcher form.
  */
 export function OrganizationSwitchRow({ organization, isActive }: OrganizationSwitchRowProperties) {
-   const [switchState, submitSwitchAction, isSwitching] = useActionState(
+   const [switchState, submitSwitchAction, isSwitching] = useServerFormAction(
       setActiveOrganizationAction,
       INITIAL_AUTH_ACTION_STATE
    )

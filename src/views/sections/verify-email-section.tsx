@@ -1,11 +1,10 @@
-"use client"
-
-import Link from "next/link"
-import { useActionState, useEffect, useRef, useState } from "react"
+import { Link } from "@tanstack/react-router"
+import { useEffect, useRef, useState } from "react"
 import { Loader2 } from "lucide-react"
-import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms.model"
-import { betterAuthClient } from "@services/adapters/better-auth.client"
-import { resendVerificationEmailAction } from "@viewmodels/actions/auth.actions"
+import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms"
+import { betterAuthClient } from "@services/adapters/auth-client"
+import { resendVerificationEmailAction } from "@viewmodels/actions/auth"
+import { useServerFormAction } from "@viewmodels/hooks/use-server-form-action"
 import { Alert, Button, FieldError, Input, Label, Separator } from "@views/components/ui"
 
 /**
@@ -37,7 +36,7 @@ export function VerifyEmailSection({
    const [verificationErrorMessage, setVerificationErrorMessage] = useState<string | null>(null)
    const hasAttemptedVerificationReference = useRef(false)
 
-   const [resendActionState, submitResendAction, isResending] = useActionState(
+   const [resendActionState, submitResendAction, isResending] = useServerFormAction(
       resendVerificationEmailAction,
       INITIAL_AUTH_ACTION_STATE
    )
@@ -115,7 +114,7 @@ export function VerifyEmailSection({
                <p>Your email address has been confirmed. You can now sign in to your account.</p>
                <p className="mt-2">
                   <Link
-                     href="/auth/sign-in"
+                     to="/auth/sign-in"
                      className="font-medium underline underline-offset-4 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                   >
                      Continue to sign in

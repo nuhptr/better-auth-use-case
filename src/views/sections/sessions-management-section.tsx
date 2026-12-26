@@ -1,14 +1,9 @@
-"use client"
-
-import { useActionState } from "react"
 import { Laptop, LogOut, Monitor, ShieldAlert, Smartphone, Tablet } from "lucide-react"
-import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms.model"
-import { PERMISSION_CODES, type PermissionCode } from "@models/permission.model"
-import type { DeviceSessionItem } from "@models/session-management.model"
-import {
-   revokeOtherSessionsAction,
-   revokeSingleSessionAction,
-} from "@viewmodels/actions/session.actions"
+import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms"
+import { PERMISSION_CODES, type PermissionCode } from "@models/permission"
+import type { DeviceSessionItem } from "@models/session"
+import { revokeOtherSessionsAction, revokeSingleSessionAction } from "@viewmodels/actions/session"
+import { useServerFormAction } from "@viewmodels/hooks/use-server-form-action"
 import { PermissionGate } from "@views/components/access-control/permission-gate"
 import {
    Alert,
@@ -74,11 +69,11 @@ function renderDeviceIcon(deviceLabel: string) {
 
 /**
  * Renders a single active device session row with its own isolated
- * `useActionState` revocation form so errors and confirmations remain scoped
+ * `useServerFormAction` revocation form so errors and confirmations remain scoped
  * to that specific session.
  */
 function SessionRowCard({ sessionItem, canManageSessions }: SessionRowCardProperties) {
-   const [revokeState, submitRevokeAction, isRevoking] = useActionState(
+   const [revokeState, submitRevokeAction, isRevoking] = useServerFormAction(
       revokeSingleSessionAction,
       INITIAL_AUTH_ACTION_STATE
    )
@@ -150,7 +145,7 @@ export function SessionsManagementSection({
    sessions,
    grantedPermissions,
 }: SessionsManagementSectionProperties) {
-   const [bulkRevokeState, submitBulkRevokeAction, isBulkRevoking] = useActionState(
+   const [bulkRevokeState, submitBulkRevokeAction, isBulkRevoking] = useServerFormAction(
       revokeOtherSessionsAction,
       INITIAL_AUTH_ACTION_STATE
    )

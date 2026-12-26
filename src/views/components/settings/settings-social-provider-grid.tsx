@@ -1,7 +1,5 @@
-"use client"
-
 import { useState } from "react"
-import { betterAuthClient } from "@services/adapters/better-auth.client"
+import { betterAuthClient } from "@services/adapters/auth-client"
 import { formatProviderDisplayName } from "@views/components/settings/settings-unlink-account-row"
 import { Alert, Button } from "@views/components/ui"
 

@@ -1,7 +1,8 @@
-"use client"
-
-import type { FormEvent } from "react"
-import type { PendingTwoFactorEnrollment } from "@viewmodels/hooks/use-two-factor-settings.hook"
+import { useState } from "react"
+import {
+   useVerifyTwoFactorMutation,
+   type PendingTwoFactorEnrollment,
+} from "@viewmodels/queries/two-factor"
 import { Button, Input, Label } from "@views/components/ui"
 
 /**
@@ -9,32 +10,32 @@ import { Button, Input, Label } from "@views/components/ui"
  */
 export interface SettingsTwoFactorEnrollmentProperties {
    readonly pendingEnrollment: PendingTwoFactorEnrollment
-   readonly confirmationTotpCode: string
-   readonly isBusy: boolean
-   readonly onCodeChange: (nextCode: string) => void
-   readonly onConfirmSubmit: (submitEvent: FormEvent<HTMLFormElement>) => void
-   readonly onCancelSetup: () => void
+   readonly onVerified: () => void
+   readonly onCancel: () => void
+   readonly onError: (errorMessage: string | null) => void
 }
 
 /**
  * Renders the active TOTP setup panel showing the authenticator URI, recovery
- * backup codes, and the 6-digit verification form to finalize 2FA enrollment.
+ * backup codes, and the 6-digit verification form backed by
+ * `useVerifyTwoFactorMutation`.
  */
 export function SettingsTwoFactorEnrollment({
    pendingEnrollment,
-   confirmationTotpCode,
-   isBusy,
-   onCodeChange,
-   onConfirmSubmit,
-   onCancelSetup,
+   onVerified,
+   onCancel,
+   onError,
 }: SettingsTwoFactorEnrollmentProperties) {
+   const [confirmationTotpCode, setConfirmationTotpCode] = useState("")
+   const verifyMutation = useVerifyTwoFactorMutation()
+
    return (
       <div className="space-y-5">
          <div className="space-y-2 rounded-xl border border-hairline bg-surface p-4">
             <p className="font-mono text-[11px] font-medium tracking-widest text-ink-secondary uppercase">
                Authenticator setup URI
             </p>
-            <p className="break-all rounded-lg border border-hairline bg-canvas p-3 font-mono text-xs text-ink-primary select-all">
+            <p className="rounded-lg border border-hairline bg-canvas p-3 font-mono text-xs break-all text-ink-primary select-all">
                {pendingEnrollment.totpUri}
             </p>
          </div>
@@ -55,7 +56,20 @@ export function SettingsTwoFactorEnrollment({
             </ul>
          </div>
 
-         <form onSubmit={onConfirmSubmit} className="space-y-4">
+         <form
+            onSubmit={(submitEvent) => {
+               submitEvent.preventDefault()
+               onError(null)
+               verifyMutation.mutate(confirmationTotpCode, {
+                  onSuccess: () => {
+                     setConfirmationTotpCode("")
+                     onVerified()
+                  },
+                  onError: (mutationError) => onError(mutationError.message),
+               })
+            }}
+            className="space-y-4"
+         >
             <div className="space-y-1.5">
                <Label htmlFor="settings-confirm-totp-code" isRequired>
                   Confirm 6-digit authenticator code
@@ -67,16 +81,21 @@ export function SettingsTwoFactorEnrollment({
                   autoComplete="one-time-code"
                   placeholder="123456"
                   value={confirmationTotpCode}
-                  onChange={(changeEvent) => onCodeChange(changeEvent.target.value)}
-                  disabled={isBusy}
+                  onChange={(changeEvent) => setConfirmationTotpCode(changeEvent.target.value)}
+                  disabled={verifyMutation.isPending}
                />
             </div>
 
             <div className="flex flex-wrap items-center justify-end gap-2.5">
-               <Button type="button" variant="ghost" disabled={isBusy} onClick={onCancelSetup}>
+               <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={verifyMutation.isPending}
+                  onClick={onCancel}
+               >
                   Cancel setup
                </Button>
-               <Button type="submit" isLoading={isBusy}>
+               <Button type="submit" isLoading={verifyMutation.isPending}>
                   Verify and activate 2FA
                </Button>
             </div>

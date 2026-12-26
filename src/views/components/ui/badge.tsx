@@ -1,4 +1,6 @@
+import { cva } from "class-variance-authority"
 import type { HTMLAttributes, ReactNode } from "react"
+import { mergeClassNames } from "./class-names"
 
 /**
  * Supported visual variants for the minimalist Badge primitive.
@@ -13,33 +15,36 @@ export interface BadgeProperties extends HTMLAttributes<HTMLSpanElement> {
    readonly children?: ReactNode
 }
 
-const BADGE_VARIANT_STYLES: Record<BadgeVariant, string> = {
-   default: "border-hairline bg-surface text-ink-primary",
-   outline: "border-hairline-strong bg-transparent text-ink-secondary",
-   success: "border-success-border bg-success-surface text-success-ink",
-   warning: "border-warning-border bg-warning-surface text-warning-ink",
-   destructive: "border-danger-border bg-danger-surface text-danger-ink",
-}
+const badgeVariants = cva(
+   "inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium leading-tight",
+   {
+      variants: {
+         variant: {
+            default: "border-hairline bg-surface text-ink-primary",
+            outline: "border-hairline-strong bg-transparent text-ink-secondary",
+            success: "border-success-border bg-success-surface text-success-ink",
+            warning: "border-warning-border bg-warning-surface text-warning-ink",
+            destructive: "border-danger-border bg-danger-surface text-danger-ink",
+         },
+      },
+      defaultVariants: {
+         variant: "default",
+      },
+   }
+)
 
 /**
- * Compact rounded-full hairline pill badge for status labels, roles, and permissions.
+ * Compact rounded-full hairline pill badge built with CVA (devl.dev / coss UI
+ * foundation) for status labels, roles, and permissions.
  */
 export function Badge({
    variant = "default",
-   className = "",
+   className,
    children,
    ...spanAttributes
 }: BadgeProperties) {
-   const composedClassName = [
-      "inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium leading-tight",
-      BADGE_VARIANT_STYLES[variant],
-      className,
-   ]
-      .filter(Boolean)
-      .join(" ")
-
    return (
-      <span className={composedClassName} {...spanAttributes}>
+      <span className={mergeClassNames(badgeVariants({ variant }), className)} {...spanAttributes}>
          {children}
       </span>
    )

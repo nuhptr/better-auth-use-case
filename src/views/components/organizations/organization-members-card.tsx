@@ -1,8 +1,6 @@
-"use client"
-
 import { Users } from "lucide-react"
-import type { OrganizationMemberSummary } from "@models/organization.model"
-import { formatShortCalendarDate } from "@viewmodels/mappers/date-format.mapper"
+import type { OrganizationMemberSummary } from "@models/organization"
+import { formatShortCalendarDate } from "@viewmodels/mappers/date-format"
 import {
    Badge,
    Card,

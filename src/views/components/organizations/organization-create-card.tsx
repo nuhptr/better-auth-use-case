@@ -1,7 +1,5 @@
-"use client"
-
 import { Plus } from "lucide-react"
-import { PERMISSION_CODES, type PermissionCode } from "@models/permission.model"
+import { PERMISSION_CODES, type PermissionCode } from "@models/permission"
 import { OrganizationCreateForm } from "@views/components/organizations/organization-create-form"
 import { PermissionGate } from "@views/components/access-control/permission-gate"
 import {

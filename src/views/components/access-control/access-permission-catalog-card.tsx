@@ -1,11 +1,9 @@
-"use client"
-
 import {
    PERMISSION_CATALOG,
    type PermissionCategory,
    type PermissionCode,
    type PermissionDefinition,
-} from "@models/permission.model"
+} from "@models/permission"
 import { AccessPermissionCategoryTable } from "@views/components/access-control/access-permission-category-table"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@views/components/ui"
 

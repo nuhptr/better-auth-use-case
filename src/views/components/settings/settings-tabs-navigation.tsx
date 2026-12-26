@@ -1,6 +1,4 @@
-"use client"
-
-import { usePathname } from "next/navigation"
+import { useLocation } from "@tanstack/react-router"
 import { TabsBar, type TabNavigationItem } from "@views/components/ui"
 
 /**
@@ -8,7 +6,7 @@ import { TabsBar, type TabNavigationItem } from "@views/components/ui"
  * the active settings route between Profile & Security and Active Sessions.
  */
 export function SettingsTabsNavigation() {
-   const currentPathname = usePathname()
+   const currentPathname = useLocation({ select: (location) => location.pathname })
 
    const settingsTabItems: readonly TabNavigationItem[] = [
       {

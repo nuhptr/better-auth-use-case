@@ -1,14 +1,12 @@
-"use client"
-
-import { useActionState } from "react"
 import { Shield } from "lucide-react"
-import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms.model"
+import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms"
 import {
    PERMISSION_CODES,
    type AccessRoleWithPermissions,
    type PermissionCode,
-} from "@models/permission.model"
-import { seedDefaultAccessRolesAction } from "@viewmodels/actions/access-control.actions"
+} from "@models/permission"
+import { seedDefaultAccessRolesAction } from "@viewmodels/actions/access-control"
+import { useServerFormAction } from "@viewmodels/hooks/use-server-form-action"
 import { ActionStatusFeedback } from "@views/components/shared/action-status-feedback"
 import { PermissionGate } from "@views/components/access-control/permission-gate"
 import {
@@ -34,7 +32,7 @@ export interface AccessRolesCardProperties {
  * with an `access-control:manage`-gated starter-role seeding action.
  */
 export function AccessRolesCard({ roles, grantedPermissions }: AccessRolesCardProperties) {
-   const [seedState, submitSeedAction, isSeedingRoles] = useActionState(
+   const [seedState, submitSeedAction, isSeedingRoles] = useServerFormAction(
       seedDefaultAccessRolesAction,
       INITIAL_AUTH_ACTION_STATE
    )

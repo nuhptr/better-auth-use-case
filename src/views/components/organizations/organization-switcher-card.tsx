@@ -1,7 +1,5 @@
-"use client"
-
 import { Building2 } from "lucide-react"
-import type { OrganizationSummary } from "@models/organization.model"
+import type { OrganizationSummary } from "@models/organization"
 import { OrganizationSwitchRow } from "@views/components/organizations/organization-switch-row"
 import {
    Alert,

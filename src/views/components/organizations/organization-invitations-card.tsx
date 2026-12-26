@@ -1,8 +1,6 @@
-"use client"
-
 import { MailPlus } from "lucide-react"
-import type { OrganizationInvitationSummary, OrganizationSummary } from "@models/organization.model"
-import { PERMISSION_CODES, type PermissionCode } from "@models/permission.model"
+import type { OrganizationInvitationSummary, OrganizationSummary } from "@models/organization"
+import { PERMISSION_CODES, type PermissionCode } from "@models/permission"
 import { OrganizationInvitationRow } from "@views/components/organizations/organization-invitation-row"
 import { OrganizationInviteForm } from "@views/components/organizations/organization-invite-form"
 import { PermissionGate } from "@views/components/access-control/permission-gate"

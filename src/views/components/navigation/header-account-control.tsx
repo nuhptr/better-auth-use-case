@@ -1,11 +1,8 @@
-"use client"
-
-import Link from "next/link"
-import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { Suspense, useEffect, useRef, useState } from "react"
-import { Building2, ChevronDown, Laptop, LayoutGrid, LogOut, UserRound } from "lucide-react"
-import { betterAuthClient } from "@services/adapters/better-auth.client"
+import { useLocation, useRouter } from "@tanstack/react-router"
+import { useEffect, useRef, useState } from "react"
+import { betterAuthClient } from "@services/adapters/auth-client"
 import { AuthModal, type AuthModalMode } from "@views/components/auth/auth-modal"
+import { HeaderAccountMenu } from "@views/components/navigation/header-account-menu"
 
 /**
  * Extracts up to two uppercase initials from a display name or email address
@@ -25,14 +22,16 @@ function buildProfileInitials(displayName: string | null | undefined, email: str
 }
 
 /**
- * Inner interactive header account control supporting URL-triggered and
- * click-triggered Sign-in/Sign-up modals when unauthenticated, and an account
- * pop-up menu with Log out when authenticated.
+ * Interactive header account control supporting URL-triggered and click-triggered
+ * Sign-in/Sign-up modals when unauthenticated, and an account pop-up menu with
+ * Log out when authenticated.
  */
-function HeaderAccountControlContent() {
+export function HeaderAccountControl() {
    const router = useRouter()
-   const currentPathname = usePathname()
-   const searchParameters = useSearchParams()
+   const currentPathname = useLocation({ select: (location) => location.pathname })
+   const searchParameters = useLocation({
+      select: (location) => new URLSearchParams(location.searchStr),
+   })
    const { data: activeSession, isPending } = betterAuthClient.useSession()
 
    const requestedAuthParam = searchParameters.get("auth")
@@ -73,7 +72,6 @@ function HeaderAccountControlContent() {
 
       document.addEventListener("mousedown", handlePointerDown)
       document.addEventListener("keydown", handleKeyDown)
-
       return () => {
          document.removeEventListener("mousedown", handlePointerDown)
          document.removeEventListener("keydown", handleKeyDown)
@@ -83,7 +81,7 @@ function HeaderAccountControlContent() {
    function handleCloseAuthModal() {
       setLocalModalMode(null)
       if (urlModalMode !== null) {
-         router.replace(currentPathname)
+         void router.navigate({ to: currentPathname, replace: true })
       }
    }
 
@@ -93,8 +91,8 @@ function HeaderAccountControlContent() {
       try {
          await betterAuthClient.signOut()
          setIsMenuOpen(false)
-         router.push("/?auth=sign-in")
-         router.refresh()
+         await router.invalidate()
+         await router.navigate({ to: "/", search: { auth: "sign-in" } })
       } finally {
          setIsSigningOut(false)
       }
@@ -117,98 +115,17 @@ function HeaderAccountControlContent() {
       )
 
       return (
-         <div ref={menuContainerReference} className="relative">
-            <button
-               type="button"
-               aria-haspopup="menu"
-               aria-expanded={isMenuOpen}
-               aria-label={`Account menu for ${displayName}`}
-               onClick={() => setIsMenuOpen((previousOpen) => !previousOpen)}
-               className="inline-flex h-8 max-w-56 cursor-pointer items-center gap-2 rounded-full border border-hairline-strong bg-surface-elevated pr-2.5 pl-1 text-xs font-medium text-ink-primary shadow-2xs transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-            >
-               <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-accent-foreground">
-                  {profileInitials}
-               </span>
-               <span className="truncate">{displayName}</span>
-               <ChevronDown
-                  className={[
-                     "size-3.5 shrink-0 text-ink-muted transition-transform",
-                     isMenuOpen ? "rotate-180" : "",
-                  ].join(" ")}
-                  aria-hidden="true"
-               />
-            </button>
-
-            {isMenuOpen ? (
-               <div
-                  role="menu"
-                  aria-label="Account options"
-                  className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-xl border border-hairline bg-surface-elevated shadow-lg"
-               >
-                  <div className="border-b border-hairline bg-surface px-4 py-3">
-                     <p className="truncate text-sm font-semibold text-ink-primary">
-                        {displayName}
-                     </p>
-                     <p className="truncate text-xs text-ink-muted">{activeSession.user.email}</p>
-                  </div>
-
-                  <div className="p-1.5">
-                     <Link
-                        href="/dashboard"
-                        role="menuitem"
-                        onClick={() => setIsMenuOpen(false)}
-                        className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-ink-secondary transition-colors hover:bg-surface hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-                     >
-                        <LayoutGrid className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
-                        <span>Dashboard</span>
-                     </Link>
-
-                     <Link
-                        href="/settings"
-                        role="menuitem"
-                        onClick={() => setIsMenuOpen(false)}
-                        className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-ink-secondary transition-colors hover:bg-surface hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-                     >
-                        <UserRound className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
-                        <span>Profile &amp; Security</span>
-                     </Link>
-
-                     <Link
-                        href="/settings/sessions"
-                        role="menuitem"
-                        onClick={() => setIsMenuOpen(false)}
-                        className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-ink-secondary transition-colors hover:bg-surface hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-                     >
-                        <Laptop className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
-                        <span>Sessions &amp; Devices</span>
-                     </Link>
-
-                     <Link
-                        href="/organizations"
-                        role="menuitem"
-                        onClick={() => setIsMenuOpen(false)}
-                        className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-ink-secondary transition-colors hover:bg-surface hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-                     >
-                        <Building2 className="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
-                        <span>Organizations</span>
-                     </Link>
-                  </div>
-
-                  <div className="border-t border-hairline p-1.5">
-                     <button
-                        type="button"
-                        role="menuitem"
-                        disabled={isSigningOut}
-                        onClick={handleSignOut}
-                        className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm font-medium text-danger-ink transition-colors hover:bg-danger-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-50"
-                     >
-                        <LogOut className="size-4 shrink-0" aria-hidden="true" />
-                        <span>{isSigningOut ? "Logging out..." : "Log out"}</span>
-                     </button>
-                  </div>
-               </div>
-            ) : null}
-         </div>
+         <HeaderAccountMenu
+            displayName={displayName}
+            email={activeSession.user.email}
+            profileInitials={profileInitials}
+            isMenuOpen={isMenuOpen}
+            isSigningOut={isSigningOut}
+            menuContainerReference={menuContainerReference}
+            onToggleMenu={() => setIsMenuOpen((previousOpen) => !previousOpen)}
+            onCloseMenu={() => setIsMenuOpen(false)}
+            onSignOut={handleSignOut}
+         />
       )
    }
 
@@ -222,7 +139,6 @@ function HeaderAccountControlContent() {
             >
                Sign in
             </button>
-
             <button
                type="button"
                onClick={() => setLocalModalMode("sign-up")}
@@ -240,24 +156,5 @@ function HeaderAccountControlContent() {
             onModeChange={(nextMode) => setLocalModalMode(nextMode)}
          />
       </>
-   )
-}
-
-/**
- * Suspense-wrapped header account control safe for both static and dynamic
- * Next.js 16 App Router pages.
- */
-export function HeaderAccountControl() {
-   return (
-      <Suspense
-         fallback={
-            <div
-               aria-hidden="true"
-               className="h-8 w-28 animate-pulse rounded-full border border-hairline bg-surface"
-            />
-         }
-      >
-         <HeaderAccountControlContent />
-      </Suspense>
    )
 }

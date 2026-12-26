@@ -1,7 +1,5 @@
-"use client"
-
-import type { OrganizationWorkspaceSnapshot } from "@models/organization.model"
-import type { PermissionCode } from "@models/permission.model"
+import type { OrganizationWorkspaceSnapshot } from "@models/organization"
+import type { PermissionCode } from "@models/permission"
 import { OrganizationCreateCard } from "@views/components/organizations/organization-create-card"
 import { OrganizationInvitationsCard } from "@views/components/organizations/organization-invitations-card"
 import { OrganizationMembersCard } from "@views/components/organizations/organization-members-card"

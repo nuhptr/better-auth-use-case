@@ -1,9 +1,7 @@
-"use client"
-
-import { useActionState } from "react"
-import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms.model"
-import type { AccountSettingsSnapshot } from "@models/settings.model"
-import { updateProfileAction } from "@viewmodels/actions/settings.actions"
+import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms"
+import type { AccountSettingsSnapshot } from "@models/settings"
+import { updateProfileAction } from "@viewmodels/actions/settings"
+import { useServerFormAction } from "@viewmodels/hooks/use-server-form-action"
 import { ActionStatusFeedback } from "@views/components/shared/action-status-feedback"
 import { Button, FieldError, Input, Label } from "@views/components/ui"
 
@@ -16,10 +14,10 @@ export interface SettingsProfileFormProperties {
 
 /**
  * Renders the editable profile name and email form wired to
- * `updateProfileAction` via React 19 `useActionState`.
+ * `updateProfileAction` via `useServerFormAction`.
  */
 export function SettingsProfileForm({ user }: SettingsProfileFormProperties) {
-   const [profileState, submitProfileAction, isUpdatingProfile] = useActionState(
+   const [profileState, submitProfileAction, isUpdatingProfile] = useServerFormAction(
       updateProfileAction,
       INITIAL_AUTH_ACTION_STATE
    )

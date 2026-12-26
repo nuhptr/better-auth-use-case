@@ -1,7 +1,5 @@
-"use client"
-
 import { Key } from "lucide-react"
-import type { PermissionCode } from "@models/permission.model"
+import type { PermissionCode } from "@models/permission"
 import {
    Badge,
    Card,

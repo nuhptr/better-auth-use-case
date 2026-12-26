@@ -1,10 +1,8 @@
-"use client"
-
-import { useActionState } from "react"
-import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms.model"
-import { PERMISSION_CODES, type PermissionCode } from "@models/permission.model"
-import type { AccessControlUserSummary } from "@models/settings.model"
-import { revokeRoleAssignmentAction } from "@viewmodels/actions/access-control.actions"
+import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms"
+import { PERMISSION_CODES, type PermissionCode } from "@models/permission"
+import type { AccessControlUserSummary } from "@models/settings"
+import { revokeRoleAssignmentAction } from "@viewmodels/actions/access-control"
+import { useServerFormAction } from "@viewmodels/hooks/use-server-form-action"
 import { PermissionGate } from "@views/components/access-control/permission-gate"
 import { Badge, Button } from "@views/components/ui"
 
@@ -24,7 +22,7 @@ function RevokeRoleAssignmentButton({
    assignmentId,
    roleName,
 }: RevokeRoleAssignmentButtonProperties) {
-   const [revokeState, submitRevokeAction, isRevoking] = useActionState(
+   const [revokeState, submitRevokeAction, isRevoking] = useServerFormAction(
       revokeRoleAssignmentAction,
       INITIAL_AUTH_ACTION_STATE
    )

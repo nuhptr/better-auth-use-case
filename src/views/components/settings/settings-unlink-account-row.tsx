@@ -1,10 +1,8 @@
-"use client"
-
-import { useActionState } from "react"
-import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms.model"
-import type { LinkedAccountSummary } from "@models/settings.model"
-import { unlinkAccountAction } from "@viewmodels/actions/settings.actions"
-import { formatShortCalendarDate } from "@viewmodels/mappers/date-format.mapper"
+import { INITIAL_AUTH_ACTION_STATE } from "@models/auth-forms"
+import type { LinkedAccountSummary } from "@models/settings"
+import { unlinkAccountAction } from "@viewmodels/actions/settings"
+import { useServerFormAction } from "@viewmodels/hooks/use-server-form-action"
+import { formatShortCalendarDate } from "@viewmodels/mappers/date-format"
 import { Alert, Badge, Button } from "@views/components/ui"
 
 /**
@@ -33,13 +31,13 @@ export interface SettingsUnlinkAccountRowProperties {
 
 /**
  * Renders a single linked authentication provider row with an isolated
- * `useActionState` unlink form so feedback stays scoped to that provider.
+ * `useServerFormAction` unlink form so feedback stays scoped to that provider.
  */
 export function SettingsUnlinkAccountRow({
    linkedAccount,
    canUnlinkAccount,
 }: SettingsUnlinkAccountRowProperties) {
-   const [unlinkState, submitUnlinkAction, isUnlinking] = useActionState(
+   const [unlinkState, submitUnlinkAction, isUnlinking] = useServerFormAction(
       unlinkAccountAction,
       INITIAL_AUTH_ACTION_STATE
    )

@@ -1,6 +1,9 @@
-"use client"
-
-import type { FormEvent } from "react"
+import { useState } from "react"
+import {
+   useDisableTwoFactorMutation,
+   useEnableTwoFactorMutation,
+   type PendingTwoFactorEnrollment,
+} from "@viewmodels/queries/two-factor"
 import { Button, Input, Label } from "@views/components/ui"
 
 /**
@@ -8,30 +11,56 @@ import { Button, Input, Label } from "@views/components/ui"
  */
 export interface SettingsTwoFactorPasswordFormProperties {
    readonly mode: "enable" | "disable"
-   readonly passwordValue: string
-   readonly isBusy: boolean
-   readonly onPasswordChange: (nextPassword: string) => void
-   readonly onFormSubmit: (submitEvent: FormEvent<HTMLFormElement>) => void
+   readonly onEnrollmentReady: (enrollmentData: PendingTwoFactorEnrollment) => void
+   readonly onDisabled: () => void
+   readonly onError: (errorMessage: string | null) => void
 }
 
 /**
  * Renders the password confirmation form used to initiate two-factor
- * authentication enrollment or disable an active TOTP factor.
+ * authentication enrollment or disable an active TOTP factor via TanStack Query.
  */
 export function SettingsTwoFactorPasswordForm({
    mode,
-   passwordValue,
-   isBusy,
-   onPasswordChange,
-   onFormSubmit,
+   onEnrollmentReady,
+   onDisabled,
+   onError,
 }: SettingsTwoFactorPasswordFormProperties) {
+   const [twoFactorPassword, setTwoFactorPassword] = useState("")
+   const enableMutation = useEnableTwoFactorMutation()
+   const disableMutation = useDisableTwoFactorMutation()
+
    const isDisableMode = mode === "disable"
+   const isBusy = enableMutation.isPending || disableMutation.isPending
    const passwordFieldId = isDisableMode
       ? "settings-disable-two-factor-password"
       : "settings-enable-two-factor-password"
 
    return (
-      <form onSubmit={onFormSubmit} className="space-y-4">
+      <form
+         onSubmit={(submitEvent) => {
+            submitEvent.preventDefault()
+            onError(null)
+            if (isDisableMode) {
+               disableMutation.mutate(twoFactorPassword, {
+                  onSuccess: () => {
+                     setTwoFactorPassword("")
+                     onDisabled()
+                  },
+                  onError: (mutationError) => onError(mutationError.message),
+               })
+               return
+            }
+            enableMutation.mutate(twoFactorPassword, {
+               onSuccess: (enrollmentData) => {
+                  setTwoFactorPassword("")
+                  onEnrollmentReady(enrollmentData)
+               },
+               onError: (mutationError) => onError(mutationError.message),
+            })
+         }}
+         className="space-y-4"
+      >
          <div className="space-y-1.5">
             <Label htmlFor={passwordFieldId} isRequired>
                {isDisableMode ? "Confirm password to disable 2FA" : "Current password"}
@@ -45,8 +74,8 @@ export function SettingsTwoFactorPasswordForm({
                      ? "Enter your current password"
                      : "Enter your password to begin setup"
                }
-               value={passwordValue}
-               onChange={(changeEvent) => onPasswordChange(changeEvent.target.value)}
+               value={twoFactorPassword}
+               onChange={(changeEvent) => setTwoFactorPassword(changeEvent.target.value)}
                disabled={isBusy}
             />
          </div>

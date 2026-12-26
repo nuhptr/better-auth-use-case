@@ -1,14 +1,7 @@
-"use client"
-
-import { useState } from "react"
-import { sanitizeCallbackUrl } from "@models/routes.model"
-import { betterAuthClient } from "@services/adapters/better-auth.client"
+import { useSocialSignInMutation, type SocialOAuthProvider } from "@viewmodels/queries/auth"
 import { Alert, Button } from "@views/components/ui"
 
-/**
- * Supported OAuth social identity providers for one-click authentication.
- */
-export type SocialAuthProvider = "github" | "google"
+export type SocialAuthProvider = SocialOAuthProvider
 
 /**
  * Props accepted by the minimalist SocialAuthButtons component.
@@ -43,50 +36,19 @@ function GoogleProviderIcon() {
 }
 
 /**
- * Minimalist GitHub and Google OAuth action buttons wired to Better Auth's
- * browser social sign-in flow with per-provider loading state and accessible
- * error reporting.
+ * Minimalist GitHub and Google OAuth action buttons wired to Better Auth via
+ * `useSocialSignInMutation` with per-provider loading and error feedback.
  */
 export function SocialAuthButtons({ callbackUrl }: SocialAuthButtonsProperties) {
-   const [pendingProvider, setPendingProvider] = useState<SocialAuthProvider | null>(null)
-   const [socialErrorMessage, setSocialErrorMessage] = useState<string | null>(null)
-
-   const resolvedCallbackUrl = sanitizeCallbackUrl(callbackUrl)
-
-   async function handleSocialSignIn(provider: SocialAuthProvider) {
-      setPendingProvider(provider)
-      setSocialErrorMessage(null)
-
-      try {
-         const signInResponse = await betterAuthClient.signIn.social({
-            provider,
-            callbackURL: resolvedCallbackUrl,
-         })
-
-         if (signInResponse.error) {
-            setSocialErrorMessage(
-               signInResponse.error.message ??
-                  `Unable to continue with ${provider === "github" ? "GitHub" : "Google"}. Please try again.`
-            )
-            setPendingProvider(null)
-         }
-      } catch (caughtError: unknown) {
-         const fallbackMessage =
-            caughtError instanceof Error
-               ? caughtError.message
-               : "Social authentication failed. Please check your connection and try again."
-         setSocialErrorMessage(fallbackMessage)
-         setPendingProvider(null)
-      }
-   }
-
-   const isAnyProviderPending = pendingProvider !== null
+   const socialMutation = useSocialSignInMutation(callbackUrl)
+   const pendingProvider = socialMutation.isPending ? socialMutation.variables : null
+   const errorMessage = socialMutation.error?.message ?? null
 
    return (
       <div className="space-y-3">
-         {socialErrorMessage ? (
+         {errorMessage ? (
             <Alert tone="error" title="Social sign-in failed">
-               {socialErrorMessage}
+               {errorMessage}
             </Alert>
          ) : null}
 
@@ -96,8 +58,8 @@ export function SocialAuthButtons({ callbackUrl }: SocialAuthButtonsProperties) 
                variant="secondary"
                className="w-full"
                isLoading={pendingProvider === "github"}
-               disabled={isAnyProviderPending}
-               onClick={() => handleSocialSignIn("github")}
+               disabled={socialMutation.isPending}
+               onClick={() => socialMutation.mutate("github")}
             >
                {pendingProvider === "github" ? null : <GitHubProviderIcon />}
                <span>GitHub</span>
@@ -108,8 +70,8 @@ export function SocialAuthButtons({ callbackUrl }: SocialAuthButtonsProperties) 
                variant="secondary"
                className="w-full"
                isLoading={pendingProvider === "google"}
-               disabled={isAnyProviderPending}
-               onClick={() => handleSocialSignIn("google")}
+               disabled={socialMutation.isPending}
+               onClick={() => socialMutation.mutate("google")}
             >
                {pendingProvider === "google" ? null : <GoogleProviderIcon />}
                <span>Google</span>
