@@ -9,6 +9,7 @@ import { NotFoundSection } from "@views/sections/not-found-section"
  * Tailwind CSS v4 tokens, and optional root session hydration.
  */
 export const Route = createRootRoute({
+   staleTime: 60_000,
    loader: () => getRootSessionLoader(),
    head: () => ({
       meta: [
