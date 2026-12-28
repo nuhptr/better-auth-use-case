@@ -1,44 +1,30 @@
 import { createMiddleware } from "@tanstack/react-start"
 import { setResponseHeader } from "@tanstack/react-start/server"
-import { isAuthRoutePath, isProtectedPath } from "@models/routes"
+import { isProtectedPath } from "@models/routes"
 import { isBlockedAutomatedCrawler } from "@models/security"
+import { NON_INDEXABLE_ROBOTS_DIRECTIVE } from "@models/seo"
 import { authEdgeRateLimiter } from "@services/adapters/memory-rate-limiter"
+import {
+   buildContentSecurityPolicyHeader,
+   generateCspNonce,
+   STATIC_OWASP_SECURITY_HEADERS,
+} from "@services/middleware/security-headers"
 
 const AUTH_API_PREFIX = "/api/auth"
+const AUTH_ROUTE_PREFIX = "/auth"
 const AUTH_API_RATE_LIMIT_MAX_REQUESTS = 20
 const AUTH_API_RATE_LIMIT_WINDOW_MILLISECONDS = 60_000
-const isDevelopmentMode = process.env.NODE_ENV !== "production"
-
-const CONTENT_SECURITY_POLICY_DIRECTIVES: readonly string[] = [
-   "default-src 'self'",
-   isDevelopmentMode
-      ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
-      : "script-src 'self' 'unsafe-inline'",
-   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-   "font-src 'self' https://fonts.gstatic.com",
-   "img-src 'self' data: https:",
-   isDevelopmentMode ? "connect-src 'self' ws: wss:" : "connect-src 'self'",
-   "frame-ancestors 'none'",
-   "base-uri 'self'",
-   "form-action 'self' https://github.com https://accounts.google.com",
-]
-
-const OWASP_SECURITY_HEADERS: ReadonlyArray<readonly [string, string]> = [
-   ["X-Frame-Options", "DENY"],
-   ["X-Content-Type-Options", "nosniff"],
-   ["Referrer-Policy", "strict-origin-when-cross-origin"],
-   ["Permissions-Policy", "camera=(), microphone=(), geolocation=(), browsing-topics=()"],
-   ["Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload"],
-   ["Content-Security-Policy", CONTENT_SECURITY_POLICY_DIRECTIVES.join("; ")],
-]
 
 /**
  * Determines whether the incoming pathname targets an authentication endpoint
- * or private workspace route where automated AI crawlers are blocked.
+ * or private workspace route where search indexing and AI crawlers are blocked.
  */
 function isCrawlerRestrictedPath(pathname: string): boolean {
    return (
-      pathname.startsWith(AUTH_API_PREFIX) || isAuthRoutePath(pathname) || isProtectedPath(pathname)
+      pathname.startsWith(AUTH_API_PREFIX) ||
+      pathname === AUTH_ROUTE_PREFIX ||
+      pathname.startsWith(`${AUTH_ROUTE_PREFIX}/`) ||
+      isProtectedPath(pathname)
    )
 }
 
@@ -64,19 +50,29 @@ function extractClientIpAddress(httpRequest: Request): string {
 
 /**
  * Global TanStack Start request middleware enforcing OWASP HTTP security
- * headers, automated AI crawler blocking on private/auth routes, and
- * sliding-window rate limiting on `POST /api/auth/*` endpoints.
+ * headers with per-request CSP nonces, `X-Robots-Tag` non-indexing headers and
+ * AI crawler blocking on private/auth routes, and sliding-window rate limiting
+ * on `POST /api/auth/*`.
  */
 export const globalSecurityMiddleware = createMiddleware().server(async ({ next, request }) => {
-   for (const [headerName, headerValue] of OWASP_SECURITY_HEADERS) {
+   const cspNonce = generateCspNonce()
+
+   for (const [headerName, headerValue] of STATIC_OWASP_SECURITY_HEADERS) {
       setResponseHeader(headerName, headerValue)
    }
+
+   setResponseHeader("Content-Security-Policy", buildContentSecurityPolicyHeader(cspNonce))
 
    const requestUrl = new URL(request.url)
    const pathname = requestUrl.pathname
    const userAgentHeader = request.headers.get("user-agent")
+   const isRestrictedPath = isCrawlerRestrictedPath(pathname)
 
-   if (isCrawlerRestrictedPath(pathname) && isBlockedAutomatedCrawler(userAgentHeader)) {
+   if (isRestrictedPath) {
+      setResponseHeader("X-Robots-Tag", NON_INDEXABLE_ROBOTS_DIRECTIVE)
+   }
+
+   if (isRestrictedPath && isBlockedAutomatedCrawler(userAgentHeader)) {
       return new Response("Forbidden", {
          status: 403,
          headers: { "Content-Type": "text/plain; charset=utf-8" },
@@ -107,5 +103,9 @@ export const globalSecurityMiddleware = createMiddleware().server(async ({ next,
       }
    }
 
-   return next()
+   return next({
+      context: {
+         cspNonce,
+      },
+   })
 })

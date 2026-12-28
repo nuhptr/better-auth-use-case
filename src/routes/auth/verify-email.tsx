@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
+import { buildPageHeadMetadata } from "@models/seo"
 import { AuthCardLayout } from "@views/layouts/auth-card-layout"
 import { VerifyEmailSection } from "@views/sections/verify-email-section"
 
@@ -31,15 +32,13 @@ export const Route = createFileRoute("/auth/verify-email")({
       token: extractTrimmedSearchValue(rawSearch.token),
       email: extractTrimmedSearchValue(rawSearch.email),
    }),
-   head: () => ({
-      meta: [
-         { title: "Verify Email | Better Auth Use Case" },
-         {
-            name: "description",
-            content: "Verify your email address or request a fresh verification link.",
-         },
-      ],
-   }),
+   head: () =>
+      buildPageHeadMetadata({
+         title: "Verify Email",
+         description: "Verify your email address or request a fresh verification link.",
+         pathname: "/auth/verify-email",
+         indexable: false,
+      }),
    component: VerifyEmailRouteComponent,
 })
 

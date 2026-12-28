@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router"
+import { buildPageHeadMetadata } from "@models/seo"
 import { getSettingsLoader } from "@viewmodels/loaders/settings"
 import { ProfileSettingsSection } from "@views/sections/profile-settings-section"
 
@@ -8,16 +9,14 @@ import { ProfileSettingsSection } from "@views/sections/profile-settings-section
  */
 export const Route = createFileRoute("/settings/")({
    loader: () => getSettingsLoader(),
-   head: () => ({
-      meta: [
-         { title: "Profile & Security | Better Auth Use Case" },
-         {
-            name: "description",
-            content:
-               "Update your profile, rotate your password, configure two-factor authentication, and manage linked social accounts.",
-         },
-      ],
-   }),
+   head: () =>
+      buildPageHeadMetadata({
+         title: "Profile & Security",
+         description:
+            "Update your profile, rotate your password, configure two-factor authentication, and manage linked social accounts.",
+         pathname: "/settings",
+         indexable: false,
+      }),
    component: SettingsIndexComponent,
 })
 

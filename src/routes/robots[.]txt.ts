@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
+import { ENV } from "varlock/env"
+import { buildCanonicalUrl, resolveCanonicalBaseUrl } from "@models/seo"
 
 const PROTECTED_DISALLOW_PATHS: readonly string[] = [
    "/api/",
@@ -21,36 +23,43 @@ const BLOCKED_AI_CRAWLER_AGENTS: readonly string[] = [
 ]
 
 /**
- * Builds the plain-text `/robots.txt` body disallowing standard indexers and
- * known AI crawlers from authentication endpoints and private workspaces.
+ * Builds the plain-text `/robots.txt` body allowing public landing page
+ * indexing for standard crawlers, disallowing authentication and private
+ * workspaces for all agents and AI scrapers, and declaring the XML sitemap.
  */
-function buildRobotsText(): string {
+function buildRobotsText(rawBaseUrl?: string | null): string {
    const userAgents = ["*", ...BLOCKED_AI_CRAWLER_AGENTS]
    const sections = userAgents.map((agentName) => {
+      const allowLines = agentName === "*" ? ["Allow: /"] : []
       const disallowLines = PROTECTED_DISALLOW_PATHS.map(
          (protectedPath) => `Disallow: ${protectedPath}`
       )
-      return [`User-agent: ${agentName}`, ...disallowLines].join("\n")
+      return [`User-agent: ${agentName}`, ...allowLines, ...disallowLines].join("\n")
    })
 
-   return `${sections.join("\n\n")}\n`
+   const sitemapUrl = buildCanonicalUrl("/sitemap.xml", rawBaseUrl)
+
+   return `${sections.join("\n\n")}\n\nSitemap: ${sitemapUrl}\n`
 }
 
 /**
- * Server route serving `/robots.txt` with disallow rules for protected routes
- * and automated AI crawlers.
+ * Server route serving `/robots.txt` with crawl rules, AI crawler disallows,
+ * and the canonical `/sitemap.xml` declaration.
  */
 export const Route = createFileRoute("/robots.txt")({
    server: {
       handlers: {
-         GET: () =>
-            new Response(buildRobotsText(), {
+         GET: ({ request }) => {
+            const canonicalBaseUrl = resolveCanonicalBaseUrl(ENV.APP_URL || request.url)
+
+            return new Response(buildRobotsText(canonicalBaseUrl), {
                status: 200,
                headers: {
                   "Content-Type": "text/plain; charset=utf-8",
                   "Cache-Control": "public, max-age=3600",
                },
-            }),
+            })
+         },
       },
    },
 })

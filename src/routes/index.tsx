@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
 import { ENV } from "varlock/env"
 import { sanitizeCallbackUrl } from "@models/routes"
+import { buildPageHeadMetadata, SITE_SEO_CONFIG } from "@models/seo"
+import { buildWebApplicationJsonLd } from "@models/seo-structured-data"
 import { buildFoundationOverview } from "@viewmodels/mappers/foundation"
 import { AppShellLayout } from "@views/layouts/app-shell-layout"
 import { FoundationOverviewSection } from "@views/sections/foundation-overview-section"
@@ -45,6 +47,27 @@ export const Route = createFileRoute("/")({
       return { auth: authMode, callbackUrl }
    },
    loader: () => getFoundationOverviewLoader(),
+   head: () => {
+      const canonicalBaseUrl = ENV.APP_URL
+      const pageMetadata = buildPageHeadMetadata({
+         title: SITE_SEO_CONFIG.defaultTitle,
+         description: SITE_SEO_CONFIG.defaultDescription,
+         pathname: "/",
+         indexable: true,
+         appendSiteName: false,
+         baseUrl: canonicalBaseUrl,
+      })
+
+      return {
+         ...pageMetadata,
+         scripts: [
+            {
+               type: "application/ld+json",
+               children: buildWebApplicationJsonLd(canonicalBaseUrl),
+            },
+         ],
+      }
+   },
    component: HomeRouteComponent,
 })
 

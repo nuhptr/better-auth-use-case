@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router"
+import { buildPageHeadMetadata } from "@models/seo"
 import { getDashboardLoader } from "@viewmodels/loaders/dashboard"
 import { DashboardOverviewSection } from "@views/sections/dashboard-overview-section"
 
@@ -8,16 +9,14 @@ import { DashboardOverviewSection } from "@views/sections/dashboard-overview-sec
  */
 export const Route = createFileRoute("/dashboard/")({
    loader: () => getDashboardLoader(),
-   head: () => ({
-      meta: [
-         { title: "Dashboard | Better Auth Use Case" },
-         {
-            name: "description",
-            content:
-               "Protected member workspace displaying active session details and PBAC permissions.",
-         },
-      ],
-   }),
+   head: () =>
+      buildPageHeadMetadata({
+         title: "Dashboard",
+         description:
+            "Protected member workspace displaying active session details and PBAC permissions.",
+         pathname: "/dashboard",
+         indexable: false,
+      }),
    component: DashboardIndexComponent,
 })
 

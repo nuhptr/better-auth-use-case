@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#ffffff" />
+  <rect x="48" y="48" width="1104" height="534" rx="28" fill="#fafafa" stroke="#e5e5e5" stroke-width="1.5" />
+  <rect x="96" y="108" width="56" height="56" rx="14" fill="#0a0a0a" />
+  <path
+    d="M124 121.5 135.5 126.6v8.5c0 6.9-4.8 12.3-11.5 14.3-6.7-2-11.5-7.4-11.5-14.3v-8.5L124 121.5Z"
+    stroke="#ffffff"
+    stroke-width="2.4"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M119.5 135.7 122.6 138.8 128.9 132.4"
+    stroke="#ffffff"
+    stroke-width="2.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <text x="172" y="144" fill="#737373" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" letter-spacing="2.4">
+    TANSTACK START · BETTER AUTH · PBAC
+  </text>
+  <text x="96" y="264" fill="#0a0a0a" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="56" font-weight="600" letter-spacing="-1.5">
+    Better Auth Use Case
+  </text>
+  <text x="96" y="328" fill="#525252" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="26">
+    Reference authentication architecture with MVVM, SOLID principles,
+  </text>
+  <text x="96" y="366" fill="#525252" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="26">
+    Prisma v7, Passkeys, 2FA, Multi-Tenant Organizations, and varlock.
+  </text>
+  <g transform="translate(96, 444)">
+    <rect width="196" height="44" rx="22" fill="#ffffff" stroke="#e5e5e5" stroke-width="1.5" />
+    <text x="98" y="28" text-anchor="middle" fill="#171717" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="500">
+      OAuth &amp; Passkeys
+    </text>
+    <rect x="212" width="184" height="44" rx="22" fill="#ffffff" stroke="#e5e5e5" stroke-width="1.5" />
+    <text x="304" y="28" text-anchor="middle" fill="#171717" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="500">
+      TOTP 2FA &amp; Magic
+    </text>
+    <rect x="412" width="186" height="44" rx="22" fill="#ffffff" stroke="#e5e5e5" stroke-width="1.5" />
+    <text x="505" y="28" text-anchor="middle" fill="#171717" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="500">
+      Granular PBAC
+    </text>
+    <rect x="614" width="214" height="44" rx="22" fill="#ffffff" stroke="#e5e5e5" stroke-width="1.5" />
+    <text x="721" y="28" text-anchor="middle" fill="#171717" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="500">
+      Multi-Tenant Orgs
+    </text>
+  </g>
+</svg>

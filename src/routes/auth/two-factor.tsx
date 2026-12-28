@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { sanitizeCallbackUrl } from "@models/routes"
+import { buildPageHeadMetadata } from "@models/seo"
 import { AuthCardLayout } from "@views/layouts/auth-card-layout"
 import { TwoFactorChallengeSection } from "@views/sections/two-factor-challenge-section"
 
@@ -21,15 +22,14 @@ export const Route = createFileRoute("/auth/two-factor")({
             ? sanitizeCallbackUrl(rawSearch.callbackUrl)
             : undefined,
    }),
-   head: () => ({
-      meta: [
-         { title: "Two-Factor Verification | Better Auth Use Case" },
-         {
-            name: "description",
-            content: "Verify your identity with an authenticator app code or backup recovery code.",
-         },
-      ],
-   }),
+   head: () =>
+      buildPageHeadMetadata({
+         title: "Two-Factor Verification",
+         description:
+            "Verify your identity with an authenticator app code or backup recovery code.",
+         pathname: "/auth/two-factor",
+         indexable: false,
+      }),
    component: TwoFactorRouteComponent,
 })
 

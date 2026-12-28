@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router"
+import { buildPageHeadMetadata } from "@models/seo"
 import { getSessionsLoader } from "@viewmodels/loaders/sessions"
 import { SessionsManagementSection } from "@views/sections/sessions-management-section"
 
@@ -8,16 +9,14 @@ import { SessionsManagementSection } from "@views/sections/sessions-management-s
  */
 export const Route = createFileRoute("/settings/sessions")({
    loader: () => getSessionsLoader(),
-   head: () => ({
-      meta: [
-         { title: "Active Sessions | Better Auth Use Case" },
-         {
-            name: "description",
-            content:
-               "Inspect signed-in browsers and devices, revoke individual remote sessions, or sign out all other active sessions.",
-         },
-      ],
-   }),
+   head: () =>
+      buildPageHeadMetadata({
+         title: "Active Sessions",
+         description:
+            "Inspect signed-in browsers and devices, revoke individual remote sessions, or sign out all other active sessions.",
+         pathname: "/settings/sessions",
+         indexable: false,
+      }),
    component: SettingsSessionsComponent,
 })
 
