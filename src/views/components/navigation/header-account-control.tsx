@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query"
 import { useLocation, useRouter } from "@tanstack/react-router"
 import { useEffect, useRef, useState } from "react"
 import { betterAuthClient } from "@services/adapters/auth-client"
@@ -28,6 +29,7 @@ function buildProfileInitials(displayName: string | null | undefined, email: str
  */
 export function HeaderAccountControl() {
    const router = useRouter()
+   const queryClient = useQueryClient()
    const currentPathname = useLocation({ select: (location) => location.pathname })
    const searchParameters = useLocation({
       select: (location) => new URLSearchParams(location.searchStr),
@@ -90,9 +92,11 @@ export function HeaderAccountControl() {
 
       try {
          await betterAuthClient.signOut()
+         queryClient.clear()
+         router.clearCache()
          setIsMenuOpen(false)
-         await router.invalidate()
          await router.navigate({ to: "/", search: { auth: "sign-in" } })
+         await router.invalidate()
       } finally {
          setIsSigningOut(false)
       }
