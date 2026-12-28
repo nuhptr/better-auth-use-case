@@ -84,7 +84,7 @@ export function SidebarNavigation() {
                >
                   Better Auth
                </Link>
-               <HeaderAccountControl />
+               <HeaderAccountControl enableUrlAuthModal={false} />
             </div>
 
             <nav

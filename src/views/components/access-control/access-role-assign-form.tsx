@@ -4,7 +4,7 @@ import type { AccessControlUserSummary } from "@models/settings"
 import { assignRoleAction } from "@viewmodels/actions/access-control"
 import { useServerFormAction } from "@viewmodels/hooks/use-server-form-action"
 import { ActionStatusFeedback } from "@views/components/shared/action-status-feedback"
-import { Button, FieldError, Label } from "@views/components/ui"
+import { Button, FieldError, Label, Select } from "@views/components/ui"
 
 /**
  * Props accepted by the AccessRoleAssignForm component.
@@ -42,14 +42,13 @@ export function AccessRoleAssignForm({ roles, users }: AccessRoleAssignFormPrope
                <Label htmlFor="access-control-user-select" isRequired>
                   User
                </Label>
-               <select
+               <Select
                   id="access-control-user-select"
                   name="userId"
                   required
                   disabled={isAssigningRole || users.length === 0}
-                  aria-invalid={Boolean(userSelectionError) || undefined}
+                  hasError={Boolean(userSelectionError)}
                   aria-describedby={userSelectionError ? "access-control-user-error" : undefined}
-                  className="h-10 w-full rounded-xl border border-hairline-strong bg-canvas px-3 text-sm text-ink-primary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-50"
                >
                   <option value="">Select a user</option>
                   {users.map((userSummary) => (
@@ -57,7 +56,7 @@ export function AccessRoleAssignForm({ roles, users }: AccessRoleAssignFormPrope
                         {userSummary.name} ({userSummary.email})
                      </option>
                   ))}
-               </select>
+               </Select>
                <FieldError id="access-control-user-error" errorMessage={userSelectionError} />
             </div>
 
@@ -65,14 +64,13 @@ export function AccessRoleAssignForm({ roles, users }: AccessRoleAssignFormPrope
                <Label htmlFor="access-control-role-select" isRequired>
                   Access role
                </Label>
-               <select
+               <Select
                   id="access-control-role-select"
                   name="roleId"
                   required
                   disabled={isAssigningRole || roles.length === 0}
-                  aria-invalid={Boolean(roleSelectionError) || undefined}
+                  hasError={Boolean(roleSelectionError)}
                   aria-describedby={roleSelectionError ? "access-control-role-error" : undefined}
-                  className="h-10 w-full rounded-xl border border-hairline-strong bg-canvas px-3 text-sm text-ink-primary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:opacity-50"
                >
                   <option value="">Select a role</option>
                   {roles.map((accessRole) => (
@@ -80,7 +78,7 @@ export function AccessRoleAssignForm({ roles, users }: AccessRoleAssignFormPrope
                         {accessRole.name}
                      </option>
                   ))}
-               </select>
+               </Select>
                <FieldError id="access-control-role-error" errorMessage={roleSelectionError} />
             </div>
          </div>

@@ -19,7 +19,7 @@ const MILLISECONDS_PER_SECOND = 1_000
 
 /**
  * Bounded in-memory sliding-window `RateLimiterService` adapter designed for
- * Next.js edge/proxy protection. Evicts expired and oldest buckets when the
+ * TanStack Start server middleware protection. Evicts expired and oldest buckets when the
  * map approaches `maxTrackedBuckets` to prevent memory exhaustion under
  * distributed automated or AI-driven request floods.
  */
@@ -130,7 +130,7 @@ export class SlidingWindowRateLimiter implements RateLimiterService {
 }
 
 /**
- * Default singleton sliding-window rate limiter shared across the Next.js
- * network boundary proxy for authentication endpoint throttling.
+ * Default singleton sliding-window rate limiter shared across the TanStack Start
+ * global request middleware for authentication endpoint throttling.
  */
 export const authEdgeRateLimiter: RateLimiterService = new SlidingWindowRateLimiter()

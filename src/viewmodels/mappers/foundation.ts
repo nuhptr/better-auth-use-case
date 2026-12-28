@@ -24,7 +24,8 @@ const DEFAULT_ARCHITECTURE_LAYERS: readonly ArchitectureLayerItem[] = [
    {
       layerName: "ViewModels",
       directoryPath: "src/viewmodels/",
-      responsibility: "Server Action controllers, React 19 hooks, and pure presentation mappers.",
+      responsibility:
+         "TanStack Start server functions, route loaders, React 19 hooks, and pure presentation mappers.",
    },
    {
       layerName: "Views",
@@ -33,16 +34,17 @@ const DEFAULT_ARCHITECTURE_LAYERS: readonly ArchitectureLayerItem[] = [
          "Threads-inspired minimalist layouts, accessible UI primitives, and sections.",
    },
    {
-      layerName: "App Router",
-      directoryPath: "src/app/",
-      responsibility: "Thin Next.js 16 route binders and the Better Auth catch-all API handler.",
+      layerName: "TanStack Router",
+      directoryPath: "src/routes/",
+      responsibility:
+         "Thin TanStack Start file-based routes, SEO endpoints, and the Better Auth catch-all API handler.",
    },
 ]
 
 /**
  * Maps runtime environment metadata into an immutable presentation model for
  * the foundation landing page. Kept pure so it can be unit tested with bun test
- * without booting Next.js or PostgreSQL.
+ * without booting TanStack Start or PostgreSQL.
  */
 export function buildFoundationOverview(
    overviewInput: FoundationOverviewInput
@@ -54,7 +56,7 @@ export function buildFoundationOverview(
    return {
       applicationTitle: "Better Auth Use Case",
       subtitle:
-         "Reference Next.js 16 authentication architecture built with MVVM, SOLID dependency inversion, Prisma v7, and varlock.",
+         "Reference TanStack Start authentication architecture built with MVVM, SOLID dependency inversion, Prisma v7, and varlock.",
       authEndpointPath: overviewInput.authEndpointPath,
       environmentMode: normalizedEnvironment,
       emailProviderLabel,

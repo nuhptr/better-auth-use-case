@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode } from "react"
+import { mergeClassNames } from "./class-names"
 
 /**
  * Props accepted by structural Card container primitives.
@@ -24,13 +25,15 @@ export interface CardDescriptionProperties extends HTMLAttributes<HTMLParagraphE
 /**
  * Minimalist elevated container with a crisp 1px hairline border and rounded-2xl corners.
  */
-export function Card({ className = "", children, ...containerAttributes }: CardProperties) {
-   const composedClassName = ["rounded-2xl border border-hairline bg-surface-elevated", className]
-      .filter(Boolean)
-      .join(" ")
-
+export function Card({ className, children, ...containerAttributes }: CardProperties) {
    return (
-      <div className={composedClassName} {...containerAttributes}>
+      <div
+         className={mergeClassNames(
+            "rounded-2xl border border-hairline bg-surface-elevated",
+            className
+         )}
+         {...containerAttributes}
+      >
          {children}
       </div>
    )
@@ -39,11 +42,12 @@ export function Card({ className = "", children, ...containerAttributes }: CardP
 /**
  * Top header section inside a Card for title and supporting description.
  */
-export function CardHeader({ className = "", children, ...headerAttributes }: CardProperties) {
-   const composedClassName = ["flex flex-col gap-1.5 p-6 pb-0", className].filter(Boolean).join(" ")
-
+export function CardHeader({ className, children, ...headerAttributes }: CardProperties) {
    return (
-      <div className={composedClassName} {...headerAttributes}>
+      <div
+         className={mergeClassNames("flex flex-col gap-1.5 p-6 pb-0", className)}
+         {...headerAttributes}
+      >
          {children}
       </div>
    )
@@ -52,13 +56,15 @@ export function CardHeader({ className = "", children, ...headerAttributes }: Ca
 /**
  * Primary heading element inside a CardHeader.
  */
-export function CardTitle({ className = "", children, ...headingAttributes }: CardTitleProperties) {
-   const composedClassName = ["text-lg font-semibold tracking-tight text-ink-primary", className]
-      .filter(Boolean)
-      .join(" ")
-
+export function CardTitle({ className, children, ...headingAttributes }: CardTitleProperties) {
    return (
-      <h2 className={composedClassName} {...headingAttributes}>
+      <h2
+         className={mergeClassNames(
+            "text-lg font-semibold tracking-tight text-ink-primary",
+            className
+         )}
+         {...headingAttributes}
+      >
          {children}
       </h2>
    )
@@ -68,16 +74,15 @@ export function CardTitle({ className = "", children, ...headingAttributes }: Ca
  * Secondary explanatory text inside a CardHeader.
  */
 export function CardDescription({
-   className = "",
+   className,
    children,
    ...paragraphAttributes
 }: CardDescriptionProperties) {
-   const composedClassName = ["text-sm leading-relaxed text-ink-secondary", className]
-      .filter(Boolean)
-      .join(" ")
-
    return (
-      <p className={composedClassName} {...paragraphAttributes}>
+      <p
+         className={mergeClassNames("text-sm leading-relaxed text-ink-secondary", className)}
+         {...paragraphAttributes}
+      >
          {children}
       </p>
    )
@@ -86,11 +91,9 @@ export function CardDescription({
 /**
  * Main content body area inside a Card with generous whitespace.
  */
-export function CardContent({ className = "", children, ...contentAttributes }: CardProperties) {
-   const composedClassName = ["p-6", className].filter(Boolean).join(" ")
-
+export function CardContent({ className, children, ...contentAttributes }: CardProperties) {
    return (
-      <div className={composedClassName} {...contentAttributes}>
+      <div className={mergeClassNames("p-6", className)} {...contentAttributes}>
          {children}
       </div>
    )
@@ -99,16 +102,15 @@ export function CardContent({ className = "", children, ...contentAttributes }: 
 /**
  * Bottom action or metadata bar inside a Card separated by a hairline border.
  */
-export function CardFooter({ className = "", children, ...footerAttributes }: CardProperties) {
-   const composedClassName = [
-      "flex items-center justify-between gap-3 border-t border-hairline px-6 py-4",
-      className,
-   ]
-      .filter(Boolean)
-      .join(" ")
-
+export function CardFooter({ className, children, ...footerAttributes }: CardProperties) {
    return (
-      <div className={composedClassName} {...footerAttributes}>
+      <div
+         className={mergeClassNames(
+            "flex items-center justify-between gap-3 border-t border-hairline px-6 py-4",
+            className
+         )}
+         {...footerAttributes}
+      >
          {children}
       </div>
    )

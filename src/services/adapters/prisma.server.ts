@@ -48,7 +48,7 @@ function createPrismaClient(): PrismaClient {
 }
 
 /**
- * Shared singleton Prisma client instance reused across Next.js server
+ * Shared singleton Prisma client instance reused across TanStack Start server
  * requests and hot reloads in development.
  */
 export const prismaClient: PrismaClient = globalPrismaHolder.prismaClient ?? createPrismaClient()

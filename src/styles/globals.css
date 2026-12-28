@@ -6,8 +6,8 @@
  * crisp cobalt blue primary actions and active states.
  */
 @theme inline {
-   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+   --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 @theme {

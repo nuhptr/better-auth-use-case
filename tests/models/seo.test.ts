@@ -56,6 +56,14 @@ describe("buildPageHeadMetadata", () => {
          content: "https://auth.example.com/",
       })
       expect(headMetadata.meta).toContainEqual({
+         property: "og:image",
+         content: "https://auth.example.com/og-image.png",
+      })
+      expect(headMetadata.meta).toContainEqual({
+         property: "og:image:type",
+         content: "image/png",
+      })
+      expect(headMetadata.meta).toContainEqual({
          name: "twitter:card",
          content: "summary_large_image",
       })

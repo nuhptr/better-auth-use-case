@@ -23,11 +23,20 @@ function buildProfileInitials(displayName: string | null | undefined, email: str
 }
 
 /**
+ * Props accepted by the HeaderAccountControl component.
+ */
+export interface HeaderAccountControlProperties {
+   readonly enableUrlAuthModal?: boolean
+}
+
+/**
  * Interactive header account control supporting URL-triggered and click-triggered
  * Sign-in/Sign-up modals when unauthenticated, and an account pop-up menu with
  * Log out when authenticated.
  */
-export function HeaderAccountControl() {
+export function HeaderAccountControl({
+   enableUrlAuthModal = true,
+}: HeaderAccountControlProperties = {}) {
    const router = useRouter()
    const queryClient = useQueryClient()
    const currentPathname = useLocation({ select: (location) => location.pathname })
@@ -39,7 +48,7 @@ export function HeaderAccountControl() {
    const requestedAuthParam = searchParameters.get("auth")
    const requestedCallbackUrl = searchParameters.get("callbackUrl") ?? undefined
    const urlModalMode: AuthModalMode | null =
-      requestedAuthParam === "sign-in" || requestedAuthParam === "sign-up"
+      enableUrlAuthModal && (requestedAuthParam === "sign-in" || requestedAuthParam === "sign-up")
          ? requestedAuthParam
          : null
 

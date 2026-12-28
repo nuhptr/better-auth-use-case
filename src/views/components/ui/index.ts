@@ -25,6 +25,9 @@ export type { InputProperties } from "./input"
 export { Label } from "./label"
 export type { LabelProperties } from "./label"
 
+export { Select } from "./select"
+export type { SelectProperties } from "./select"
+
 export { Separator } from "./separator"
 export type { SeparatorProperties } from "./separator"
 
