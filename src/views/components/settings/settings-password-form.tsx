@@ -86,13 +86,13 @@ export function SettingsPasswordForm() {
             </div>
          </div>
 
-         <label className="flex items-center gap-2.5 text-sm text-ink-secondary">
+         <label className="flex cursor-pointer items-center gap-2.5 text-sm text-ink-secondary">
             <input
                type="checkbox"
                name="revokeOtherSessions"
                value="true"
                disabled={isChangingPassword}
-               className="size-4 rounded border-hairline-strong accent-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+               className="size-4 cursor-pointer rounded border-hairline-strong accent-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed"
             />
             <span>Sign out all other active sessions after changing password</span>
          </label>
