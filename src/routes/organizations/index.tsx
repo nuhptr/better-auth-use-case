@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router"
+import { buildPageHeadMetadata } from "@models/seo"
 import { getOrganizationsLoader } from "@viewmodels/loaders/organizations"
 import { AppShellLayout } from "@views/layouts/app-shell-layout"
 import { OrganizationsSection } from "@views/sections/organizations-section"
@@ -10,16 +11,14 @@ import { OrganizationsSection } from "@views/sections/organizations-section"
  */
 export const Route = createFileRoute("/organizations/")({
    loader: () => getOrganizationsLoader(),
-   head: () => ({
-      meta: [
-         { title: "Organizations | Better Auth Use Case" },
-         {
-            name: "description",
-            content:
-               "Create multi-tenant organization workspaces, switch active context, and manage team members and invitations.",
-         },
-      ],
-   }),
+   head: () =>
+      buildPageHeadMetadata({
+         title: "Organizations",
+         description:
+            "Create multi-tenant organization workspaces, switch active context, and manage team members and invitations.",
+         pathname: "/organizations",
+         indexable: false,
+      }),
    component: OrganizationsRouteComponent,
 })
 

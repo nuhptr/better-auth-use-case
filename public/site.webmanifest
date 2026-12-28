@@ -1,0 +1,17 @@
+{
+   "name": "Better Auth Use Case",
+   "short_name": "Better Auth",
+   "description": "Reference TanStack Start authentication application built with Better Auth, MVVM, SOLID principles, Prisma v7, granular PBAC, and varlock.",
+   "start_url": "/",
+   "display": "standalone",
+   "background_color": "#ffffff",
+   "theme_color": "#0a0a0a",
+   "icons": [
+      {
+         "src": "/favicon.svg",
+         "sizes": "any",
+         "type": "image/svg+xml",
+         "purpose": "any maskable"
+      }
+   ]
+}

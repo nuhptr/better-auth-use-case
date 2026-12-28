@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router"
+import { buildPageHeadMetadata } from "@models/seo"
 import { AuthCardLayout } from "@views/layouts/auth-card-layout"
 import { AuthErrorSection } from "@views/sections/auth-error-section"
 
@@ -31,15 +32,13 @@ export const Route = createFileRoute("/auth/error")({
       error: extractTrimmedSearchValue(rawSearch.error),
       code: extractTrimmedSearchValue(rawSearch.code),
    }),
-   head: () => ({
-      meta: [
-         { title: "Authentication Error | Better Auth Use Case" },
-         {
-            name: "description",
-            content: "Review OAuth or authentication error details and recover your sign-in flow.",
-         },
-      ],
-   }),
+   head: () =>
+      buildPageHeadMetadata({
+         title: "Authentication Error",
+         description: "Review OAuth or authentication error details and recover your sign-in flow.",
+         pathname: "/auth/error",
+         indexable: false,
+      }),
    component: AuthErrorRouteComponent,
 })
 

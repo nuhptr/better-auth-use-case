@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
+import { buildPageHeadMetadata } from "@models/seo"
 import { AuthCardLayout } from "@views/layouts/auth-card-layout"
 import { ForgotPasswordSection } from "@views/sections/forgot-password-section"
 
@@ -7,15 +8,13 @@ import { ForgotPasswordSection } from "@views/sections/forgot-password-section"
  * `AuthCardLayout`.
  */
 export const Route = createFileRoute("/auth/forgot-password")({
-   head: () => ({
-      meta: [
-         { title: "Forgot Password | Better Auth Use Case" },
-         {
-            name: "description",
-            content: "Request a secure password reset link sent to your email address.",
-         },
-      ],
-   }),
+   head: () =>
+      buildPageHeadMetadata({
+         title: "Forgot Password",
+         description: "Request a secure password reset link sent to your email address.",
+         pathname: "/auth/forgot-password",
+         indexable: false,
+      }),
    component: ForgotPasswordRouteComponent,
 })
 

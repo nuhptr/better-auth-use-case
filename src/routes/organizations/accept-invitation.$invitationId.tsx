@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router"
+import { buildPageHeadMetadata } from "@models/seo"
 import { getInvitationLoader } from "@viewmodels/loaders/invitation"
 import { AppShellLayout } from "@views/layouts/app-shell-layout"
 import { AcceptInvitationSection } from "@views/sections/accept-invitation-section"
@@ -14,15 +15,12 @@ export const Route = createFileRoute("/organizations/accept-invitation/$invitati
             invitationId: params.invitationId,
          },
       }),
-   head: () => ({
-      meta: [
-         { title: "Accept Invitation | Better Auth Use Case" },
-         {
-            name: "description",
-            content: "Review and accept a multi-tenant organization workspace invitation.",
-         },
-      ],
-   }),
+   head: () =>
+      buildPageHeadMetadata({
+         title: "Accept Invitation",
+         description: "Review and accept a multi-tenant organization workspace invitation.",
+         indexable: false,
+      }),
    component: AcceptInvitationRouteComponent,
 })
 

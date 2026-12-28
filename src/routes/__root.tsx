@@ -1,12 +1,13 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router"
 import type { ReactNode } from "react"
+import { SITE_SEO_CONFIG } from "@models/seo"
 import appStylesUrl from "@styles/globals.css?url"
 import { getRootSessionLoader } from "@viewmodels/loaders/root-session"
 import { NotFoundSection } from "@views/sections/not-found-section"
 
 /**
- * TanStack Start root route configuring document metadata, Google Fonts,
- * Tailwind CSS v4 tokens, and optional root session hydration.
+ * TanStack Start root route configuring document metadata, favicon, manifest,
+ * Google Fonts, Tailwind CSS v4 tokens, and optional root session hydration.
  */
 export const Route = createRootRoute({
    staleTime: 60_000,
@@ -15,14 +16,25 @@ export const Route = createRootRoute({
       meta: [
          { charSet: "utf-8" },
          { name: "viewport", content: "width=device-width, initial-scale=1" },
-         { title: "Better Auth Use Case" },
+         { title: SITE_SEO_CONFIG.defaultTitle },
+         { name: "description", content: SITE_SEO_CONFIG.defaultDescription },
+         { name: "application-name", content: SITE_SEO_CONFIG.siteName },
+         { name: "color-scheme", content: "light dark" },
          {
-            name: "description",
-            content:
-               "Reference TanStack Start authentication application built with Better Auth, MVVM, SOLID principles, Prisma v7, and varlock.",
+            name: "theme-color",
+            content: SITE_SEO_CONFIG.themeColorLight,
+            media: "(prefers-color-scheme: light)",
          },
+         {
+            name: "theme-color",
+            content: SITE_SEO_CONFIG.themeColorDark,
+            media: "(prefers-color-scheme: dark)",
+         },
+         { name: "format-detection", content: "telephone=no" },
       ],
       links: [
+         { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+         { rel: "manifest", href: "/site.webmanifest" },
          { rel: "stylesheet", href: appStylesUrl },
          { rel: "preconnect", href: "https://fonts.googleapis.com" },
          {

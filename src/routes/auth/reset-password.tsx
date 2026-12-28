@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router"
+import { buildPageHeadMetadata } from "@models/seo"
 import { AuthCardLayout } from "@views/layouts/auth-card-layout"
 import { ResetPasswordSection } from "@views/sections/reset-password-section"
 
@@ -29,15 +30,13 @@ export const Route = createFileRoute("/auth/reset-password")({
    validateSearch: (rawSearch: Record<string, unknown>): ResetPasswordRouteSearch => ({
       token: extractTrimmedSearchValue(rawSearch.token),
    }),
-   head: () => ({
-      meta: [
-         { title: "Reset Password | Better Auth Use Case" },
-         {
-            name: "description",
-            content: "Choose a new password using your secure one-time reset token.",
-         },
-      ],
-   }),
+   head: () =>
+      buildPageHeadMetadata({
+         title: "Reset Password",
+         description: "Choose a new password using your secure one-time reset token.",
+         pathname: "/auth/reset-password",
+         indexable: false,
+      }),
    component: ResetPasswordRouteComponent,
 })
 

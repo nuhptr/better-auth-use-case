@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router"
+import { buildPageHeadMetadata } from "@models/seo"
 import { getAccessControlLoader } from "@viewmodels/loaders/access-control"
 import { AppShellLayout } from "@views/layouts/app-shell-layout"
 import { AccessControlSection } from "@views/sections/access-control-section"
@@ -9,16 +10,14 @@ import { AccessControlSection } from "@views/sections/access-control-section"
  */
 export const Route = createFileRoute("/admin/access-control")({
    loader: () => getAccessControlLoader(),
-   head: () => ({
-      meta: [
-         { title: "Access Control | Better Auth Use Case" },
-         {
-            name: "description",
-            content:
-               "Inspect granular PBAC permissions, seed starter roles, and manage user role assignments.",
-         },
-      ],
-   }),
+   head: () =>
+      buildPageHeadMetadata({
+         title: "Access Control",
+         description:
+            "Inspect granular PBAC permissions, seed starter roles, and manage user role assignments.",
+         pathname: "/admin/access-control",
+         indexable: false,
+      }),
    component: AccessControlRouteComponent,
 })
 
